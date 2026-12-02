@@ -11,6 +11,11 @@ In many emergency systems, and in the author's own ED in Egypt (his observation;
 
 Relay targets both: the paramedic's spoken report becomes a structured card at the hospital **before arrival**, with the paramedic's original words kept next to it.
 
+## 0. The World Health Organization's position
+
+- WHO's emergency and critical care page states that over half of deaths and over a third of disability in low- and middle-income countries could be addressed by effective emergency and critical care ([who.int/emergencycare](https://www.who.int/emergencycare)).
+- *Prehospital emergency care: operational guidance for ambulance systems* (WHO, 15 September 2025, ISBN 978-92-4-011406-7, [link](https://www.who.int/publications/i/item/9789240114067)) includes structured guidance on handover and introduces a WHO prehospital standardized clinical form. Structured handover is therefore part of WHO's operational standard for ambulance systems, not a niche idea.
+
 ## 1. Time: what warning the hospital before arrival buys
 
 These are observational studies of pre-arrival notification in conditions where minutes are known to matter. They show associations, not proof that notification caused the benefit.
