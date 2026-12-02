@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Level } from "../engine/types";
 import { LEVEL_STYLE } from "./levels";
 import { store, useCases, type CaseRecord, type TranscriptRecord } from "./store";
@@ -13,6 +13,33 @@ const mmss = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
+
+const effLevel = (c: CaseRecord): Level => c.overrideLevel ?? c.card.assessment.level;
+const arriveAt = (c: CaseRecord) => (c.card.etaMinutes === undefined ? undefined : c.card.createdAt + c.card.etaMinutes * 60000);
+/** Green while there is time, amber under 5 minutes, red in the last 2 minutes. */
+function etaTone(left: number | undefined) {
+  if (left === undefined) return { cls: "bg-slate-100 text-slate-700", label: "ETA not given" };
+  if (left <= 0) return { cls: "bg-slate-800 text-white", label: "Arrived" };
+  if (left <= 120000) return { cls: "animate-pulse bg-red-600 text-white", label: mmss(left) };
+  if (left <= 300000) return { cls: "bg-amber-400 text-slate-900", label: mmss(left) };
+  return { cls: "bg-emerald-600 text-white", label: mmss(left) };
+}
+
+/** Short two-tone alert made with Web Audio (no sound file). Browsers allow it only after a click on the page. */
+let audio: AudioContext | null = null;
+function beep() {
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === "suspended") void audio.resume();
+    const t0 = audio.currentTime;
+    [0, 0.28, 0.56].forEach((d, i) => {
+      const o = audio!.createOscillator(); const g = audio!.createGain();
+      o.type = "square"; o.frequency.value = i % 2 ? 660 : 880;
+      g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.15, t0 + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.22);
+      o.connect(g).connect(audio!.destination); o.start(t0 + d); o.stop(t0 + d + 0.24);
+    });
+  } catch { /* no audio available */ }
+}
 
 function Badge({ level, small }: { level: Level; small?: boolean }) {
   const s = LEVEL_STYLE[level];
@@ -34,8 +61,10 @@ function Words({ t }: { t: TranscriptRecord }) {
   );
 }
 
-function CardDetail({ rec }: { rec: CaseRecord }) {
+function CardDetail({ rec, now }: { rec: CaseRecord; now: number }) {
   const { card } = rec;
+  const at = arriveAt(rec);
+  const tone = etaTone(at === undefined ? undefined : at - now);
   const a = card.assessment;
   const st = LEVEL_STYLE[a.level];
   const [overriding, setOverriding] = useState(false);
@@ -56,6 +85,10 @@ function CardDetail({ rec }: { rec: CaseRecord }) {
 
   return (
     <div className="space-y-3">
+      <div className={`flex items-center justify-between rounded-xl px-4 py-3 ${tone.cls}`} aria-label="Time to arrival">
+        <span className="text-sm font-bold uppercase tracking-wide">{at !== undefined && at > now ? "Arrives in" : ""}</span>
+        <span className="font-mono text-4xl font-extrabold tabular-nums sm:text-5xl">{tone.label}</span>
+      </div>
       <div className={`rounded-xl border-2 ${st.ring} p-3`}>
         <div className="flex flex-wrap items-center gap-2"><Badge level={a.level} /><span className="text-xs text-slate-600">{st.sub}</span></div>
         <ul className="mt-2 space-y-0.5 text-sm">
@@ -120,14 +153,51 @@ export function EdPanel() {
   const now = useNow();
   const [sel, setSel] = useState<string | null>(null);
   const current = cases.find((c) => c.id === sel) ?? cases[0];
+  const [sound, setSound] = useState(false);
+  const seen = useRef<Set<string> | null>(null);
+  const alerts = cases.filter((c) => effLevel(c) === "CRITICAL" && (arriveAt(c) ?? Infinity) > now - 10 * 60000);
+  useEffect(() => {
+    // Sound once for each CRITICAL case that arrives while this screen is open (not for cases already there).
+    const crit = cases.filter((c) => effLevel(c) === "CRITICAL").map((c) => c.id);
+    if (!seen.current) { seen.current = new Set(crit); return; }
+    const fresh = crit.filter((id) => !seen.current!.has(id));
+    fresh.forEach((id) => seen.current!.add(id));
+    if (fresh.length) { setSel(fresh[0]); if (sound) beep(); }
+  }, [cases, sound]);
+  const activate = (id: string) => store.update(id, (c) => ({
+    ...c, resus: { at: Date.now(), by: "ED clinician" },
+    audit: [...c.audit, { at: Date.now(), actor: "ED clinician", action: "Activated resus team (demo: no one was called)" }],
+  }));
 
   return (
     <section aria-label="Hospital emergency department panel" className="rounded-2xl border border-slate-300 bg-white shadow-sm">
       <header className="flex items-center justify-between rounded-t-2xl bg-[#14532d] px-4 py-2.5 text-white">
         <div className="flex items-center gap-2"><span aria-hidden>🏥</span><h2 className="text-sm font-bold tracking-wide">HOSPITAL · ED Triage Board</h2></div>
-        <span className="text-xs text-emerald-100">Step 2 of 2: receive and decide</span>
+        <span className="flex items-center gap-2 text-xs text-emerald-100">
+          <button onClick={() => { const on = !sound; setSound(on); if (on) beep(); }} aria-pressed={sound} className="rounded border border-emerald-200/50 px-1.5 py-0.5 hover:bg-white/10">{sound ? "🔔 Alert sound on" : "🔕 Turn on alert sound"}</button>
+        </span>
       </header>
-      <div className="p-4">
+      <div className="space-y-3 p-4">
+        {alerts.map((c) => {
+          const at = arriveAt(c);
+          const left = at === undefined ? undefined : at - now;
+          return (
+            <div key={c.id} role="alert" className={`rounded-xl border-2 p-3 ${c.resus ? "border-red-300 bg-red-50 text-red-900" : "border-red-700 bg-red-600 text-white shadow-lg"}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button onClick={() => setSel(c.id)} className="text-left">
+                  <div className="text-lg font-extrabold">🚨 CRITICAL patient incoming</div>
+                  <div className="text-sm font-semibold opacity-90">
+                    {c.card.imist.I.replace(c.id + ", ", "")} · {left === undefined ? "ETA not given" : left > 0 ? `arrives in ${mmss(left)}` : "arrived"} · {c.card.assessment.reasons.slice(0, 2).map((r) => r.text).join("; ")}
+                  </div>
+                </button>
+                {c.resus
+                  ? <span className="rounded-lg bg-white px-3 py-2 text-sm font-extrabold text-red-800">✓ Resus team activated {new Date(c.resus.at).toLocaleTimeString()}</span>
+                  : <button onClick={() => activate(c.id)} className="rounded-lg bg-white px-4 py-2.5 text-base font-extrabold text-red-700 hover:bg-red-50">Activate resus team</button>}
+              </div>
+              {!c.resus && <div className="mt-1 text-[11px] opacity-80">Demo: this button calls no one. It records who decided and when; a real deployment would page the team.</div>}
+            </div>
+          );
+        })}
         {cases.length === 0 ? (
           <div className="rounded-xl border-2 border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
             No incoming patients. Load a scenario on the ambulance side and press send.
@@ -136,22 +206,23 @@ export function EdPanel() {
           <div className="space-y-4">
             <ul className="space-y-1.5" aria-label="Incoming patients">
               {cases.map((c) => {
-                const arriveAt = c.card.createdAt + (c.card.etaMinutes ?? 0) * 60000;
-                const left = arriveAt - now;
+                const at = arriveAt(c);
+                const tone = etaTone(at === undefined ? undefined : at - now);
                 return (
                   <li key={c.id}>
                     <button onClick={() => setSel(c.id)} className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm ${current?.id === c.id ? "border-sky-600 bg-sky-50" : "border-slate-200 hover:bg-slate-50"}`}>
-                      <span className="flex items-center gap-2"><Badge level={c.card.assessment.level} small /><span className="font-mono text-xs">{c.id}</span></span>
-                      <span className="text-xs text-slate-600">
-                        {c.card.etaMinutes === undefined ? "ETA ?" : left > 0 ? `arrives in ${mmss(left)}` : "arrived"}
-                        {c.status !== "incoming" && " · " + c.status}
+                      <span className="flex items-center gap-2"><Badge level={effLevel(c)} small /><span className="font-mono text-xs">{c.id}</span></span>
+                      <span className="flex items-center gap-1.5 text-xs text-slate-600">
+                        {c.status !== "incoming" && c.status}
+                        {c.resus && <span title="Resus team activated">🚨</span>}
+                        <span className={`rounded px-1.5 py-0.5 font-mono font-bold tabular-nums ${tone.cls}`}>{tone.label}</span>
                       </span>
                     </button>
                   </li>
                 );
               })}
             </ul>
-            {current && <CardDetail key={current.id + current.status} rec={current} />}
+            {current && <CardDetail key={current.id + current.status} rec={current} now={now} />}
             <button onClick={() => { if (confirm("Remove all demo cases?")) store.clear(); }} className="text-xs text-slate-500 underline">Clear demo cases</button>
           </div>
         )}

@@ -15,7 +15,8 @@ import { signIn } from "./auth";
 
 const num = (s: string): number | undefined => (s.trim() === "" ? undefined : Number(s));
 const show = (n: number | undefined) => (n === undefined || Number.isNaN(n) ? "" : String(n));
-const input = "w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 placeholder:text-slate-400";
+// 16px text on phones stops the browser zooming in when a field is tapped.
+const input = "w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-base text-slate-900 placeholder:text-slate-400 sm:py-1.5 sm:text-sm";
 const isVital = (k: FormKey) => (VITAL_KEYS as readonly string[]).includes(k);
 const getVal = (f: HandoffForm, k: FormKey): unknown => (isVital(k) ? (f.vitals as any)[k] : (f as any)[k]);
 const str = (v: unknown) => (v === undefined || v === null || v === "" || v === "U" || (typeof v === "number" && Number.isNaN(v)) ? "" : String(v));
@@ -26,14 +27,14 @@ interface Fill { src: Src; orig: string; quote: string }
 
 function Field({ label, children, wide, badge }: { label: string; children: React.ReactNode; wide?: boolean; badge?: React.ReactNode }) {
   return (
-    <label className={`block text-xs font-semibold text-slate-600 ${wide ? "col-span-2" : ""}`}>
+    <label className={`block text-xs font-semibold text-slate-600 ${wide ? "sm:col-span-2" : ""}`}>
       <span className="flex items-center gap-1">{label}{badge}</span>
       <div className="mt-1 font-normal">{children}</div>
     </label>
   );
 }
 
-export function EmsPanel() {
+export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
   const [form, setForm] = useState<HandoffForm>(EMPTY_FORM);
   const [sentId, setSentId] = useState<string | null>(null);
   // Starts signed in as the demo paramedic so the form is visible at once; "Sign out" shows the sign-in screen.
@@ -292,13 +293,13 @@ export function EmsPanel() {
                   <select aria-label="Dictation language" className="rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs" value={speechLang} onChange={(e) => setSpeechLang(e.target.value as any)} disabled={listening}>
                     <option value="en-US">English</option><option value="ar-EG">عربي (مصري)</option>
                   </select>
-                  <button type="button" onClick={toggleMic} disabled={!!busy} aria-pressed={listening} className={`rounded-md px-3 py-1.5 text-xs font-bold disabled:opacity-50 ${listening ? "animate-pulse bg-red-600 text-white" : "bg-slate-800 text-white"}`}>
+                  <button type="button" onClick={toggleMic} disabled={!!busy} aria-pressed={listening} className={`rounded-md px-3 py-2 text-sm font-bold disabled:opacity-50 sm:py-1.5 sm:text-xs ${listening ? "animate-pulse bg-red-600 text-white" : "bg-slate-800 text-white"}`}>
                     {listening ? "■ Stop" : busy === "transcribing" ? "AI listening back…" : "● Record"}
                   </button>
                 </>
               )}
-              <button type="button" disabled={listening || !!busy} onClick={() => sample("en")} className="rounded-md border border-sky-400 bg-white px-2.5 py-1.5 text-xs font-semibold text-sky-900 disabled:opacity-50">Sample EN</button>
-              <button type="button" disabled={listening || !!busy} onClick={() => sample("ar")} className="rounded-md border border-sky-400 bg-white px-2.5 py-1.5 text-xs font-semibold text-sky-900 disabled:opacity-50">Sample عربي</button>
+              <button type="button" disabled={listening || !!busy} onClick={() => sample("en")} className="rounded-md border border-sky-400 bg-white px-2.5 py-2 text-sm font-semibold text-sky-900 disabled:opacity-50 sm:py-1.5 sm:text-xs">Sample EN</button>
+              <button type="button" disabled={listening || !!busy} onClick={() => sample("ar")} className="rounded-md border border-sky-400 bg-white px-2.5 py-2 text-sm font-semibold text-sky-900 disabled:opacity-50 sm:py-1.5 sm:text-xs">Sample عربي</button>
             </div>
           </div>
 
@@ -385,7 +386,7 @@ export function EmsPanel() {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Field label="Age (years)" badge={badge("ageYears")}><input className={input + tag("ageYears")} inputMode="numeric" value={show(form.ageYears)} onChange={(e) => set("ageYears", num(e.target.value))} /></Field>
           <Field label="Sex" badge={badge("sex")}>
             <select className={input + tag("sex")} value={form.sex} onChange={(e) => set("sex", e.target.value as any)}>
@@ -403,7 +404,7 @@ export function EmsPanel() {
           ))}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field wide label="Mechanism / complaint" badge={badge("complaint")}>
             <textarea dir="auto" className={input + " min-h-[52px]" + tag("complaint")} value={form.complaint} onChange={(e) => set("complaint", e.target.value)} placeholder="What happened, in the paramedic's words" />
             <div className="mt-1 text-[11px] text-slate-500">Never type a name, national ID or phone number. IDs and phones are scrubbed; names cannot be.</div>
@@ -433,7 +434,19 @@ export function EmsPanel() {
           I reviewed this. Send handover to the ED
         </button>
         {sentId && <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900" role="status">Sent as {sentId}. It now appears on the hospital screen.</div>}
+        {standalone && <div className="h-20 sm:hidden" aria-hidden />}
       </div>
+      {standalone && (
+        // Phone in a moving ambulance, gloves on: the two main actions stay in reach at the bottom, large.
+        <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-slate-300 bg-white/95 p-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] backdrop-blur sm:hidden">
+          {(SR || serverAi) && (
+            <button type="button" onClick={toggleMic} disabled={!!busy} className={`flex-1 rounded-xl py-4 text-base font-extrabold text-white disabled:opacity-50 ${listening ? "animate-pulse bg-red-600" : "bg-slate-800"}`}>
+              {listening ? "■ Stop" : busy === "transcribing" ? "AI…" : "● Record"}
+            </button>
+          )}
+          <button type="button" onClick={send} disabled={listening || !!busy} className="flex-[1.4] rounded-xl bg-sky-700 py-4 text-base font-extrabold text-white disabled:opacity-50">{sentId ? "✓ Sent" : "Reviewed · Send"}</button>
+        </div>
+      )}
     </section>
   );
 }

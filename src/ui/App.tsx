@@ -43,9 +43,9 @@ export default function App() {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl p-4">
+      <main className="mx-auto max-w-7xl p-2 sm:p-4">
         {route === "split" && <div className="grid gap-4 lg:grid-cols-2"><EmsPanel /><EdPanel /></div>}
-        {route === "ems" && <div className="mx-auto max-w-2xl"><EmsPanel /></div>}
+        {route === "ems" && <div className="mx-auto max-w-2xl"><EmsPanel standalone /></div>}
         {route === "ed" && <div className="mx-auto max-w-2xl"><EdPanel /></div>}
         {route === "eval" && <div className="mx-auto max-w-4xl"><EvalPanel /></div>}
       </main>

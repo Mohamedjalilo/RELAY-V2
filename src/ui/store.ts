@@ -19,6 +19,7 @@ export interface CaseRecord {
   transcript?: TranscriptRecord;
   provenance?: Record<string, Provenance>;
   edits?: FieldEdit[];
+  resus?: { at: number; by: string };
 }
 
 const KEY = "relay.v2.cases";
