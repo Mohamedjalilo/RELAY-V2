@@ -6,7 +6,7 @@
  */
 // Preferred models first. Google retires model names over time, so if all of these fail with 404 the proxy asks the API
 // which models this key can use and picks a "flash" model that supports generateContent.
-const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]; // aliases Google keeps pointing at a current model
+const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"]; // Lite first: far larger free daily quota (about 500 vs 20 requests on this key) // aliases Google keeps pointing at a current model
 let discovered: string | null = null; // last model that worked
 let discoveredList: string[] | null = null;
 
