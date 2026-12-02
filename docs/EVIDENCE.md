@@ -7,7 +7,7 @@ This page supports the **problem**, not Relay itself: none of these studies test
 In many emergency systems, and in the author's own ED in Egypt (his observation; not measured), the hospital learns about a patient **when the ambulance arrives**. The crew then gives a spoken report at the bedside, while the ED team is already moving the patient and starting work. Two things are lost:
 
 1. **Time.** Preparation (resus bay, team, CT, blood, specialist call) starts at the door instead of during the drive.
-2. **Information.** Part of what the crew says is never written down (section 2), including details that change time-critical decisions, such as a blood thinner (section 3).
+2. **Information.** Part of what the crew says is never written down (section 2).
 
 Relay targets both: the paramedic's spoken report becomes a structured card at the hospital **before arrival**, with the paramedic's original words kept next to it.
 
@@ -47,15 +47,9 @@ These are observational studies of pre-arrival notification in conditions where 
 - Trauma: a systematic review of prehospital notification for major trauma found only limited, very-low-quality evidence on patient outcomes ([link](https://researchportalplus.anu.edu.au/en/publications/prehospital-notification-for-major-trauma-patients-requiring-emer/)). We do not claim Relay improves survival.
 
 
-## 3. Home medications: a real and specific risk
+## 3. Home medications
 
-Question checked: can a medication the patient already takes change what the ED must do in the first minutes, and is the ED medication list often wrong?
-
-- **Blood thinners and stroke.** US and European guidelines advise against clot-busting treatment (IV thrombolysis) if a direct oral anticoagulant (DOAC) was taken in the last 48 hours; about **one in six** stroke patients otherwise eligible for thrombolysis has a DOAC prescription (Purrucker JC, et al. Stroke Vasc Neurol 2024, [doi:10.1136/svn-2023-002727](https://doi.org/10.1136/svn-2023-002727)). When no medication plan is available and the patient cannot speak (common in stroke), ruling a DOAC out can cause a considerable delay (Sedghi A, et al. Thromb Haemost 2022, [doi:10.1055/a-1869-7853](https://doi.org/10.1055/a-1869-7853)).
-- **Blood thinners and head injury or bleeding.** A state trauma guideline recommends rapid CT and prompt reversal for anticoagulated head-injury patients because this may reduce bleed progression and mortality (Washington State DOH 689-160, [pdf](https://doh.wa.gov/sites/default/files/legacy/Documents/Pubs/689160.pdf)); reversal within 60 minutes of arrival was associated with lower mortality (Sheth 2024, section 1).
-- **ED medication lists are often wrong.** In 735 ED patients with an adverse drug event, **93.1%** had at least one error in the physician's medication list, and 23.1% of the drugs involved in the event were missing from it (Goulas C, et al. J Clin Med 2023;12(1):376, [doi:10.3390/jcm12010376](https://doi.org/10.3390/jcm12010376)).
-
-What we did **not** find: a study counting deaths caused specifically by a medication that the ambulance crew knew about and the ED did not. So we claim only this: some home medications change time-critical ED decisions, ED medication lists are often incomplete, and the crew often has this information first (from the patient, family or the pill boxes at home). Relay puts medications and allergies on the card before arrival.
+Some details the crew hears first, such as a blood thinner or an allergy, change what the ED does in the first minutes (for example, a recent direct oral anticoagulant rules out clot-busting stroke treatment under US and European guidelines; Purrucker JC, et al. Stroke Vasc Neurol 2024, [doi:10.1136/svn-2023-002727](https://doi.org/10.1136/svn-2023-002727)). Relay simply makes sure these items are on the card before arrival.
 
 ## 4. Hands-free capture (design intent, not built)
 

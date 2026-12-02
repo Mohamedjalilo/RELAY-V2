@@ -31,7 +31,7 @@ Quick check: `npm ci && npm test && npm run eval` reproduces the MIMIC results f
 
 ## The problem
 
-In many emergency systems (including the author's ED in Egypt, by his observation) the hospital learns about a patient only when the ambulance arrives, and the crew reports out loud at the bedside while the team is already working. That costs **time** (preparation starts at the door, not during the drive) and **information** (in published studies about a quarter to a half of a spoken handover is lost, including details such as a blood thinner that change urgent decisions). Relay sends a structured card, with the paramedic's original words, to the hospital **before arrival**. Evidence and its limits: [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
+In many emergency systems (including the author's ED in Egypt, by his observation) the hospital learns about a patient only when the ambulance arrives, and the crew reports out loud at the bedside while the team is already working. That costs **time** (preparation starts at the door, not during the drive) and **information** (in published studies about a quarter to a half of a spoken handover is lost). Relay sends a structured card, with the paramedic's original words, to the hospital **before arrival**. Evidence and its limits: [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
 A second, specific risk: simple early-warning scores silently count a missing or garbled vital sign as normal. Relay returns **INSUFFICIENT DATA** instead.
 
