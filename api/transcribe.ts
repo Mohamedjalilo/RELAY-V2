@@ -4,7 +4,23 @@
  * The Gemini key lives in the GEMINI_API_KEY environment variable on the server and never reaches the browser.
  * Audio is not stored or logged by this code. Google's own handling of API data is governed by its terms.
  */
-const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+// Preferred models first. Google retires model names over time, so if all of these fail with 404 the proxy asks the API
+// which models this key can use and picks a "flash" model that supports generateContent.
+const MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+let discovered: string | null = null;
+
+async function discoverModel(key: string): Promise<string | null> {
+  if (discovered) return discovered;
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key } });
+    if (!r.ok) return null;
+    const j: any = await r.json();
+    const ok = (j.models ?? []).filter((m: any) => (m.supportedGenerationMethods ?? []).includes("generateContent") && /flash/i.test(m.name) && !/image|tts|live|embedding|thinking/i.test(m.name));
+    ok.sort((a: any, b: any) => String(b.name).localeCompare(String(a.name)));
+    discovered = ok[0]?.name?.replace(/^models\//, "") ?? null;
+    return discovered;
+  } catch { return null; }
+}
 const MAX_B64_CHARS = 1_600_000; // about 1.2 MB of audio, roughly 60 s of compressed speech
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 12;
@@ -44,7 +60,13 @@ export async function POST(request: Request) {
     "Output only the transcript.";
 
   let lastError = "Transcription failed.";
-  for (const model of MODELS) {
+  const tried = new Set<string>();
+  const candidates = discovered ? [discovered, ...MODELS] : [...MODELS];
+  for (let i = 0; i < candidates.length + 1; i++) {
+    let model = candidates[i];
+    if (model === undefined) { const d = await discoverModel(key); if (!d || tried.has(d)) break; model = d; }
+    if (tried.has(model)) continue;
+    tried.add(model);
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
@@ -54,7 +76,13 @@ export async function POST(request: Request) {
           generationConfig: { temperature: 0 },
         }),
       });
-      if (!r.ok) { lastError = `Upstream ${r.status}`; continue; }
+      if (!r.ok) {
+        let detail = "";
+        try { detail = ((await r.json()) as any)?.error?.message ?? ""; } catch { /* ignore */ }
+        lastError = `Gemini ${r.status} on ${model}${detail ? ": " + detail.slice(0, 160) : ""}`;
+        continue;
+      }
+      discovered = model;
       const data: any = await r.json();
       const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p: any) => p.text ?? "").join("").trim();
       return json({ ok: true, transcript: text, model });
