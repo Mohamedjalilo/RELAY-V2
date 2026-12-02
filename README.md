@@ -24,6 +24,7 @@ No install and no API key needed by the viewer. The demo paramedic (EMS001) is s
 | Screens | `src/ui/Ems.tsx` (ambulance), `src/ui/Ed.tsx` (hospital), `src/ui/Eval.tsx` |
 | Tests (53) | `tests/` |
 | Threshold sources and freeze commits | `docs/RULES.md` |
+| Published evidence on handover information loss (the problem, not Relay) | `docs/EVIDENCE.md` |
 | Data source and license | `data/README.md` |
 
 Quick check: `npm ci && npm test && npm run eval` reproduces the MIMIC results file byte for byte except the Node version field.
