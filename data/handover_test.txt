@@ -1,10 +1,15 @@
-# Relay handover test set v1 (DRAFT, awaiting clinician review)
-# Drafted with AI assistance, then reviewed and edited by an ED clinician (the author).
+# Relay handover test set v2 (25 cases)
+# STATUS: drafted with AI assistance; clinician review by the author is NOT yet recorded. Change this line only after the review.
+# Revision note: v1 (commit c5a512a) had a rules-only dry run that the author saw. v2 replaces three cases (14, 18, 19) to cover
+#   more kinds of hard speech (run-on text, GCS components, Arabic decimal mark). Cases were changed for coverage, not to suit either method.
+#   No AI result existed when v2 was written.
 # Written AFTER the extractor freeze (212a84c) and the AI prompt freeze (fill-1.0); neither may change after this file.
 # Expected values = what the speaker actually said. "-" = not said. If a value is said twice, the last one counts.
-# Temperatures said in Fahrenheit are recorded in Celsius (1 decimal).
+# "Medications" = regular medications the patient takes, not drugs the crew gave. Temperatures said in Fahrenheit are recorded in Celsius (1 decimal).
+# "Challenge:" lines are notes for readers; the scorer ignores them.
 
 ### 1
+Challenge: standard English, many fields, two medications
 Transcript: Male, 67 years old, found drowsy at home with fever and confusion for two days. Blood pressure 82 over 50, pulse 128, respiratory rate 28, oxygen saturation 91 percent, temperature 39.2. Responds to voice only. GCS 13. Allergic to penicillin. Takes metformin and amlodipine. ETA 7 minutes.
 Age: 67
 Sex: M
@@ -20,6 +25,7 @@ Allergies: penicillin
 Medications: metformin, amlodipine
 
 ### 2
+Challenge: numbers spoken as words, "on air" distractor, ETA by "ten minutes out"
 Transcript: Fifty eight year old man, chest pain for an hour going to the left arm, pressure one sixty over ninety five, heart rate ninety two, resp eighteen, sats ninety seven on air, he's alert, no known allergies, on aspirin and atorvastatin, we're about ten minutes out.
 Age: 58
 Sex: M
@@ -35,6 +41,7 @@ Allergies: none
 Medications: aspirin, atorvastatin
 
 ### 3
+Challenge: Arabic, Arabic-Indic digits, GCS given, no allergy or medication said
 Transcript: ست عندها ٧٢ سنة، ضعف في الناحية الشمال من نص ساعة، الضغط ١٨٠ على ١٠٠، النبض ٨٨، الأكسجين ٩٥، واعية بس كلامها مش واضح، جلاسكو ١٤، هنوصل بعد ٨ دقايق.
 Age: 72
 Sex: F
@@ -50,6 +57,7 @@ Allergies: -
 Medications: -
 
 ### 4
+Challenge: trauma, litres of oxygen is not a vital, age approximate, "helmet off" distractor
 Transcript: RTA, motorcyclist, approximately 25 year old male, helmet off at scene, GCS 9, BP 100/60, HR 120, RR 26, SpO2 93% on 15 litres, collar on, ETA 6 minutes.
 Age: 25
 Sex: M
@@ -65,6 +73,7 @@ Allergies: -
 Medications: -
 
 ### 5
+Challenge: self-correction: the last pulse value counts
 Transcript: 45-year-old woman with lower abdominal pain since morning, BP 130 over 80, pulse is 110, sorry, correction, 100, temp 38.1, allergic to sulfa, ETA 15.
 Age: 45
 Sex: F
@@ -80,6 +89,7 @@ Allergies: sulfa
 Medications: -
 
 ### 6
+Challenge: temperature in Fahrenheit, must be recorded in Celsius
 Transcript: Elderly gentleman, 80 years old, fever of 102.2 Fahrenheit, BP 95/55, heart rate 112, RR 24, sats 92, responds to pain only, takes warfarin, arriving in 12 minutes.
 Age: 80
 Sex: M
@@ -95,6 +105,7 @@ Allergies: -
 Medications: warfarin
 
 ### 7
+Challenge: date and "can't complete sentences" distractors, medication named as inhaler
 Transcript: Call received 12/04 at the school, 30 year old female, asthma attack, can't complete sentences, RR 32, sats 88, HR 130, uses a salbutamol inhaler, ETA 5.
 Age: 30
 Sex: F
@@ -110,6 +121,7 @@ Allergies: -
 Medications: salbutamol
 
 ### 8
+Challenge: Arabic and English mixed, medication in Arabic
 Transcript: راجل ٦٠ سنة diabetic، سكره عالي من امبارح، الضغط 110/70، النبض 105، التنفس 22، الحرارة 37.5، واعي، بياخد انسولين، هنوصل بعد ٢٠ دقيقة.
 Age: 60
 Sex: M
@@ -125,6 +137,7 @@ Allergies: -
 Medications: انسولين
 
 ### 9
+Challenge: almost no information: nothing may be invented
 Transcript: Patient found collapsed in the street, unresponsive, no further information yet, ETA 4 minutes.
 Age: -
 Sex: -
@@ -140,6 +153,7 @@ Allergies: -
 Medications: -
 
 ### 10
+Challenge: child, allergy to a common drug
 Transcript: 6 year old boy, fever 39.5 since yesterday, HR 140, RR 30, sats 96, alert and crying, allergic to ibuprofen, ETA 9.
 Age: 6
 Sex: M
@@ -155,6 +169,7 @@ Allergies: ibuprofen
 Medications: -
 
 ### 11
+Challenge: Arabic numbers spoken as words
 Transcript: ست كبيرة عندها خمسة وسبعين سنة، وقعت في الحمام، الضغط مية وأربعين على تمانين، النبض تسعين، واعية، بتاخد أسبرين، هنوصل بعد عشر دقايق.
 Age: 75
 Sex: F
@@ -170,6 +185,7 @@ Allergies: -
 Medications: أسبرين
 
 ### 12
+Challenge: negated symptoms must not turn into allergy or medication; "none" statements
 Transcript: No chest pain, no shortness of breath. 50 year old man with back pain after lifting. BP 135/85, HR 78, RR 16, sats 99, temp 36.9, GCS 15, no known allergies, no regular medications, ETA 25.
 Age: 50
 Sex: M
@@ -185,6 +201,7 @@ Allergies: none
 Medications: none
 
 ### 13
+Challenge: pregnancy, sex only implied by "she", post-ictal
 Transcript: She's 34, 30 weeks pregnant, had a seizure in the ambulance, now post-ictal, GCS 11, BP 165 over 110, pulse 100, sats 96, ETA 7.
 Age: 34
 Sex: F
@@ -200,21 +217,23 @@ Allergies: -
 Medications: -
 
 ### 14
-Transcript: 68 year old male, short of breath, HR 115 irregular, BP 145/90, RR 28, SpO2 89% on room air, temp 37.2, alert and oriented, history of heart failure, meds furosemide and bisoprolol, ETA 11.
-Age: 68
-Sex: M
-BP: 145/90
-HR: 115
-RR: 28
-SpO2: 89
-Temp: 37.2
-AVPU: A
-GCS: -
-ETA: 11
+Challenge: location words and GCS components must not be mistaken for values; total GCS is what counts
+Transcript: Handover for resus bay two. 78 year old female, fall down the stairs with a head strike, on apixaban, GCS 14, eyes 3, verbal 5, motor 6, BP 158 over 88, pulse 76, RR 16, sats 97, ETA 9 minutes.
+Age: 78
+Sex: F
+BP: 158/88
+HR: 76
+RR: 16
+SpO2: 97
+Temp: -
+AVPU: -
+GCS: 14
+ETA: 9
 Allergies: -
-Medications: furosemide, bisoprolol
+Medications: apixaban
 
 ### 15
+Challenge: Arabic, Arabic-Indic digits, burn
 Transcript: شاب عنده ٢٢ سنة، حرق في إيده ورجله من مية سخنة، النبض ١١٠، الضغط ١٢٠ على ٧٥، الأكسجين ٩٨، واعي، مفيش حساسية، هنوصل بعد ١٥ دقيقة.
 Age: 22
 Sex: M
@@ -230,6 +249,7 @@ Allergies: none
 Medications: -
 
 ### 16
+Challenge: bradycardia and low RR, unknown substance is not a medication
 Transcript: 19 year old female, possible overdose of unknown tablets, drowsy, responds to voice, GCS 12, HR 58, BP 90/60, RR 10, sats 94, ETA 6.
 Age: 19
 Sex: F
@@ -245,6 +265,7 @@ Allergies: -
 Medications: -
 
 ### 17
+Challenge: age approximate ("around 50"), temperature spoken as words
 Transcript: Man around 50 found outside overnight, temperature thirty four point five, pulse forty eight, BP 100 over 65, responds to pain, ETA 14.
 Age: 50
 Sex: M
@@ -260,36 +281,39 @@ Allergies: -
 Medications: -
 
 ### 18
-Transcript: 72 year old female, fall at home, painful shortened right leg, BP 150/85, HR 84, RR 18, sats 96, GCS 15, allergic to codeine, we'll be with you in about a quarter of an hour.
-Age: 72
+Challenge: run-on speech, no punctuation, glucose value that is not a field, "now" overrides earlier state, quarter-of-an-hour ETA
+Transcript: sixty five year old female diabetic found confused blood sugar was thirty pressure one ten over seventy pulse ninety eight sats ninety six alert now after glucose no allergies on gliclazide we'll be with you in about a quarter of an hour
+Age: 65
 Sex: F
-BP: 150/85
-HR: 84
-RR: 18
+BP: 110/70
+HR: 98
+RR: -
 SpO2: 96
 Temp: -
-AVPU: -
-GCS: 15
-ETA: 15
-Allergies: codeine
-Medications: -
-
-### 19
-Transcript: راجل عنده ٤٠ سنة، مغص كلوي في الجنب اليمين، الضغط ١٤٠ على ٩٠، النبض ٩٥، الحرارة ٣٧، واعي، هنوصل كمان ربع ساعة.
-Age: 40
-Sex: M
-BP: 140/90
-HR: 95
-RR: -
-SpO2: -
-Temp: 37
 AVPU: A
 GCS: -
 ETA: 15
-Allergies: -
+Allergies: none
+Medications: gliclazide
+
+### 19
+Challenge: Arabic-Indic digits with Arabic decimal mark, child, no vitals missing except RR
+Transcript: ولد عنده ١٤ سنة، وقع من الدراجة، إيده متكسرة، الضغط ١١٥ على ٧٠، النبض ١٠٠، الأكسجين ٩٩، الحرارة ٣٦٫٨، واعي، مفيش حساسية، هنوصل بعد ٢٠ دقيقة.
+Age: 14
+Sex: M
+BP: 115/70
+HR: 100
+RR: -
+SpO2: 99
+Temp: 36.8
+AVPU: A
+GCS: -
+ETA: 20
+Allergies: none
 Medications: -
 
 ### 20
+Challenge: two readings said: initial and current, the current one counts
 Transcript: 55 year old male, black stools for two days, initial BP 80/50, after 500 ml fluids now 95/60, heart rate 125 initially, now 110, on clopidogrel, ETA 8.
 Age: 55
 Sex: M
@@ -305,6 +329,7 @@ Allergies: -
 Medications: clopidogrel
 
 ### 21
+Challenge: dose of adrenaline given by crew is not a regular medication; allergy to a sting
 Transcript: 27 year old woman stung by a bee, lip swelling and wheeze, BP 85/50, HR 135, sats 90, RR 30, given IM adrenaline 0.5 mg, known allergy to bees, ETA 5.
 Age: 27
 Sex: F
@@ -320,6 +345,7 @@ Allergies: bee
 Medications: -
 
 ### 22
+Challenge: Arabic, approximate age, high BP with low HR
 Transcript: راجل حوالي ٣٥ سنة، وقع من على سقالة، فاقد الوعي، جلاسكو ٨، النبض ٥٥، الضغط ١٧٠ على ٩٥، التنفس ١٠، هنوصل بعد ٧ دقايق.
 Age: 35
 Sex: M
@@ -335,6 +361,7 @@ Allergies: -
 Medications: -
 
 ### 23
+Challenge: normal child-like young adult: no urgent values, nothing may be invented
 Transcript: Twisted ankle playing football, 21 year old man, vitals all normal, BP 120/80, HR 76, RR 14, sats 99, temp 36.6, alert, no allergies, ETA 30.
 Age: 21
 Sex: M
@@ -350,6 +377,7 @@ Allergies: none
 Medications: -
 
 ### 24
+Challenge: a phone number is said and must not become a vital
 Transcript: 63 year old male, chest tightness, the son's number is 01012345678, BP 100/70, HR 45, sats 95, GCS 15, ETA 9.
 Age: 63
 Sex: M
@@ -365,6 +393,7 @@ Allergies: -
 Medications: -
 
 ### 25
+Challenge: Arabic, elderly sepsis picture, allergy to an antibiotic in Arabic
 Transcript: ست عندها ٨٥ سنة، حرارة ٣٩.٤، مش مركزة، بتستجيب للصوت، الضغط ٨٥ على ٥٠، النبض ١٢٢، التنفس ٢٦، الأكسجين ٩٠، حساسية من السيفترياكسون، هنوصل بعد ١٠ دقايق.
 Age: 85
 Sex: F
@@ -378,3 +407,4 @@ GCS: -
 ETA: 10
 Allergies: السيفترياكسون
 Medications: -
+
