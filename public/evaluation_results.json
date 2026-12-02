@@ -790,5 +790,117 @@
         "dataQualityFlags": []
       }
     ]
+  },
+  "outcome": {
+    "source": "edstays.csv disposition. ADMITTED or TRANSFER = admitted; HOME = discharged; left/eloped/other excluded.",
+    "all": {
+      "n": 202,
+      "nurseEsi12": {
+        "sensitivityForAdmission": {
+          "p": 0.6597222222222222,
+          "lo": 0.5790850669711202,
+          "hi": 0.7320590488139794
+        },
+        "homeFlagged": {
+          "p": 0.3448275862068966,
+          "lo": 0.23561089257705328,
+          "hi": 0.4733222353662768
+        },
+        "nAdmitted": 144,
+        "nHome": 58
+      },
+      "relaySensitive": {
+        "sensitivityForAdmission": {
+          "p": 0.625,
+          "lo": 0.5436465764931646,
+          "hi": 0.6998575141212611
+        },
+        "homeFlagged": {
+          "p": 0.43103448275862066,
+          "lo": 0.3118179904740906,
+          "hi": 0.5588189552785006
+        },
+        "nAdmitted": 144,
+        "nHome": 58
+      },
+      "anyAbnormalVital": {
+        "sensitivityForAdmission": {
+          "p": 0.6736111111111112,
+          "lo": 0.5933828861850601,
+          "hi": 0.7448172396683093
+        },
+        "homeFlagged": {
+          "p": 0.5689655172413793,
+          "lo": 0.4411810447214995,
+          "hi": 0.6881820095259095
+        },
+        "nAdmitted": 144,
+        "nHome": 58
+      }
+    },
+    "ambulanceArrivals": {
+      "n": 117,
+      "nurseEsi12": {
+        "sensitivityForAdmission": {
+          "p": 0.7032967032967034,
+          "lo": 0.6027596475413545,
+          "hi": 0.7873650978646539
+        },
+        "homeFlagged": {
+          "p": 0.4230769230769231,
+          "lo": 0.25544443204877254,
+          "hi": 0.6105138638940871
+        },
+        "nAdmitted": 91,
+        "nHome": 26
+      },
+      "relaySensitive": {
+        "sensitivityForAdmission": {
+          "p": 0.6483516483516484,
+          "lo": 0.5460584080526065,
+          "hi": 0.7386272169733996
+        },
+        "homeFlagged": {
+          "p": 0.38461538461538464,
+          "lo": 0.22428594334869204,
+          "hi": 0.5746515005655976
+        },
+        "nAdmitted": 91,
+        "nHome": 26
+      },
+      "anyAbnormalVital": {
+        "sensitivityForAdmission": {
+          "p": 0.6923076923076923,
+          "lo": 0.5913050276039749,
+          "hi": 0.7777318937260329
+        },
+        "homeFlagged": {
+          "p": 0.5769230769230769,
+          "lo": 0.3894861361059128,
+          "hi": 0.7445555679512275
+        },
+        "nAdmitted": 91,
+        "nHome": 26
+      }
+    },
+    "agreement": {
+      "bothFlag": {
+        "n": 79,
+        "admitted": 67
+      },
+      "nurseOnly": {
+        "n": 36,
+        "admitted": 28
+      },
+      "relayOnly": {
+        "n": 36,
+        "admitted": 23
+      },
+      "neither": {
+        "n": 51,
+        "admitted": 26
+      },
+      "note": "Relay 'abstain' is counted as not flagged here."
+    }
   }
 }

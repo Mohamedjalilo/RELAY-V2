@@ -95,6 +95,27 @@ export function EvalPanel() {
         </table>
       </div>
 
+      {d.outcome && (
+        <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-5">
+          <h2 className="text-lg font-bold">Nurse, Relay, and what actually happened</h2>
+          <p className="mt-1 text-sm text-slate-700">The nurse's ESI is a judgement, not truth. Here all three are compared with the real outcome: was the patient admitted (or transferred) or sent home?</p>
+          <table className="mt-3 w-full text-sm">
+            <thead className="text-left text-xs text-slate-500"><tr><th className="px-2 py-1">Who flagged</th><th className="px-2 py-1 text-right">Admitted patients caught</th><th className="px-2 py-1 text-right">Sent-home patients flagged</th><th className="px-2 py-1 text-right">Ambulance arrivals: admitted caught</th></tr></thead>
+            <tbody>
+              {([["nurseEsi12", "Nurse (ESI 1-2)"], ["relaySensitive", "Relay (CRITICAL or ELEVATED)"], ["anyAbnormalVital", "Any abnormal vital (NEWS2 >= 1)"]] as const).map(([k, l]) => (
+                <tr key={k} className="border-t border-slate-100"><td className="px-2 py-1.5 font-semibold">{l}</td><Cell c={d.outcome.all[k].sensitivityForAdmission} /><Cell c={d.outcome.all[k].homeFlagged} /><Cell c={d.outcome.ambulanceArrivals[k].sensitivityForAdmission} /></tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
+            {([["bothFlag", "Both flagged"], ["nurseOnly", "Only the nurse"], ["relayOnly", "Only Relay"], ["neither", "Neither"]] as const).map(([k, l]) => (
+              <div key={k} className="rounded-lg bg-slate-50 p-3"><div className="text-xs font-semibold text-slate-600">{l}</div><div className="text-lg font-extrabold">{d.outcome.agreement[k].admitted} / {d.outcome.agreement[k].n}</div><div className="text-[11px] text-slate-500">admitted</div></div>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-slate-500">{d.outcome.all.n} stays with a known outcome ({d.outcome.ambulanceArrivals.n} arrived by ambulance). Admission is an imperfect outcome: people are admitted for non-medical reasons too.</p>
+        </div>
+      )}
+
       <div className="rounded-xl border border-slate-300 bg-white p-5">
         <h2 className="text-lg font-bold">Pre-hospital stress test</h2>
         <p className="mt-1 text-sm text-slate-700">{d.stress.description}</p>

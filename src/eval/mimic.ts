@@ -72,3 +72,14 @@ export function loadTriage(csv: string): EdRow[] {
     };
   });
 }
+
+/** edstays.csv: stay_id -> disposition and arrival transport. */
+export function loadStays(csv: string): Map<string, { disposition: string; arrival: string }> {
+  const rows = parseCsv(csv);
+  const h = rows[0].map((x) => x.trim());
+  const id = h.indexOf("stay_id"), d = h.indexOf("disposition"), a = h.indexOf("arrival_transport");
+  if (id < 0 || d < 0) throw new Error("edstays.csv is missing stay_id or disposition");
+  const m = new Map<string, { disposition: string; arrival: string }>();
+  for (const r of rows.slice(1)) m.set(r[id], { disposition: (r[d] ?? "").trim(), arrival: a >= 0 ? (r[a] ?? "").trim() : "" });
+  return m;
+}

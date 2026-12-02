@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "eval": "tsx src/eval/evaluate.ts --data data/triage.csv --out public/evaluation_results.json",
+    "eval": "tsx src/eval/evaluate.ts --data data/triage.csv --stays data/edstays.csv --out public/evaluation_results.json",
     "eval:fixture": "tsx src/eval/evaluate.ts --data tests/fixtures/synthetic_triage.csv --out /tmp/evaluation_results.fixture.json --synthetic"
   },
   "dependencies": {

@@ -12,7 +12,7 @@ import { createHash } from "node:crypto";
 import { assess, cleanVitals, RULES_VERSION } from "../engine/rules";
 import { baselineNews2Ge5, baselineShockIndex, news2 } from "../engine/baselines";
 import type { Assessment, Vitals } from "../engine/types";
-import { loadTriage, type EdRow } from "./mimic";
+import { loadStays, loadTriage, type EdRow } from "./mimic";
 import { mulberry32, wilson } from "./stats";
 
 const args = process.argv.slice(2);
@@ -24,6 +24,7 @@ const dataPath = arg("data", "data/triage.csv")!;
 const outPath = arg("out", "public/evaluation_results.json")!;
 const SEED = Number(arg("seed", "20261204"));
 const synthetic = args.includes("--synthetic");
+const staysPath = arg("stays");
 
 const csvText = readFileSync(dataPath, "utf8");
 const sha256 = createHash("sha256").update(csvText).digest("hex");
@@ -210,6 +211,50 @@ const failures = {
   relayFalseAlarmsOnLowAcuity: cap(rows.map((_, i) => i).filter((i) => (rows[i].acuity ?? 0) >= 4 && sensPreds[i] === "pos").map(brief)),
 };
 
+// ---------- three-way view: nurse ESI, Relay, and what actually happened (edstays.csv disposition) ----------
+let outcome: any = null;
+if (staysPath) {
+  const st = loadStays(readFileSync(staysPath, "utf8"));
+  const sensPredsAll = (results.find((r) => r.id === "relay_critical_plus_elevated") as any)._preds as Pred[];
+  const anyAbn = (results.find((r) => r.id === "baseline_news2_ge1") as any)._preds as Pred[];
+  type Row3 = { nurse: boolean; relay: Pred; base: Pred; admitted: boolean; ambulance: boolean };
+  const joined: Row3[] = [];
+  rows.forEach((r, i) => {
+    const s = st.get(r.stayId);
+    if (!s) return;
+    const d = s.disposition;
+    const admitted = d === "ADMITTED" || d === "TRANSFER" ? true : d === "HOME" ? false : null;
+    if (admitted === null) return; // left, eloped, other: outcome unknown, excluded
+    joined.push({ nurse: isPos(r), relay: sensPredsAll[i], base: anyAbn[i], admitted, ambulance: s.arrival === "AMBULANCE" });
+  });
+  const judge = (sel: (x: Row3) => boolean, sub: Row3[]) => {
+    const a = sub.filter((x) => x.admitted), h = sub.filter((x) => !x.admitted);
+    return { sensitivityForAdmission: wilson(a.filter(sel).length, a.length), homeFlagged: wilson(h.filter(sel).length, h.length), nAdmitted: a.length, nHome: h.length };
+  };
+  const summarize = (sub: Row3[]) => ({
+    n: sub.length,
+    nurseEsi12: judge((x) => x.nurse, sub),
+    relaySensitive: judge((x) => x.relay === "pos", sub),
+    anyAbnormalVital: judge((x) => x.base === "pos", sub),
+  });
+  const cell = (nurse: boolean, relay: boolean) => {
+    const c = joined.filter((x) => x.nurse === nurse && (x.relay === "pos") === relay);
+    return { n: c.length, admitted: c.filter((x) => x.admitted).length };
+  };
+  outcome = {
+    source: "edstays.csv disposition. ADMITTED or TRANSFER = admitted; HOME = discharged; left/eloped/other excluded.",
+    all: summarize(joined),
+    ambulanceArrivals: summarize(joined.filter((x) => x.ambulance)),
+    agreement: {
+      bothFlag: cell(true, true),
+      nurseOnly: cell(true, false),
+      relayOnly: cell(false, true),
+      neither: cell(false, false),
+      note: "Relay 'abstain' is counted as not flagged here.",
+    },
+  };
+}
+
 const out = {
   meta: {
     project: "RELAY v2",
@@ -250,6 +295,7 @@ const out = {
     garbage: garbageTest,
   },
   failures,
+  outcome,
 };
 writeFileSync(outPath, JSON.stringify(out, null, 2));
 console.log(`Wrote ${outPath}  (rows evaluated: ${rows.length}, positives: ${(results[0] as any).nPos})`);

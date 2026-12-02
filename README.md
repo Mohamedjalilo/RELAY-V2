@@ -64,6 +64,16 @@ Requires Node 22. No environment variables, no API keys.
 - Relay called ROUTINE on 30 of the 115 ESI 1-2 stays and abstained on 6. A ROUTINE label must never be read as safe.
 - **Where Relay does differ:** it refuses when data is missing instead of guessing. In the stress test (788 trials per perturbation on 197 complete stays, seed 20261204) Relay turned an alarmed case into ROUTINE 0 times when a vital was removed or corrupted, while NEWS2 >= 5 lost its flag 22 times (value removed) and 1 time (garbage), and Shock Index >= 1.0 lost it 36 and 28 times. Zero is by design and unit-tested; the evidence here is that the design works and that simple scores do fail this way.
 
+**Nurse, Relay, and the real outcome.** The nurse's ESI is a judgement, not truth, so we also used what actually happened (`edstays.csv` disposition: admitted or transferred vs sent home; 202 stays, 117 by ambulance):
+
+| Who flagged | Admitted caught | Sent-home flagged | Ambulance arrivals: admitted caught |
+|---|---|---|---|
+| Nurse (ESI 1-2) | 66% (58-73) | 34% (24-47) | 70% (60-79) |
+| Relay (CRITICAL or ELEVATED) | 62% (54-70) | 43% (31-56) | 65% (55-74) |
+| Any abnormal vital (NEWS2 >= 1) | 67% (59-74) | 57% (44-69) | 69% (59-78) |
+
+Relay and the nurse disagreed on 72 stays: 28 of 36 flagged only by the nurse were admitted, and 23 of 36 flagged only by Relay were admitted. Relay is roughly comparable to the nurse here, not better, and admission is itself an imperfect outcome.
+
 Full numbers, the nurse-ESI by Relay-level table and the failure cases: the **Evaluation** tab and `public/evaluation_results.json`.
 
 ### What the evaluation cannot tell you
