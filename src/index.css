@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", sans-serif;
+}
+body { background: #eef2f7; color: #0f172a; }
+:focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }

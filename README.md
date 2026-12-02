@@ -1,0 +1,84 @@
+# Relay
+
+**Pre-arrival screening and ambulance-to-ED handover that refuses to guess when data is missing.**
+
+Research prototype for the *AI for Medicine* student hackathon. Not a medical device. Not clinical advice.
+
+Live demo: _URL goes here after deployment_ (no install, no API key, no sign-in).
+
+## The problem
+
+An ambulance crew reports to the emergency department by radio, under noise and time pressure. Details are lost and the
+receiving team learns the severity late. Simple early-warning scores make this worse in one specific way: when a vital sign
+is missing or garbled they silently count it as normal. Relay returns **INSUFFICIENT DATA** instead.
+
+## What it does
+
+Two linked screens (one page, split, or two browser windows that sync live):
+
+1. **Ambulance:** the paramedic enters or dictates the report. Relay builds an **IMIST-AMBO** handover card, scrubs national IDs and phone numbers from free text, and shows a rules-based result with the exact rules that fired.
+2. **Hospital:** the ED board receives the card with a countdown to arrival. A clinician confirms or overrides (a written reason is required for an override). Every action is logged.
+
+Outcomes: `CRITICAL`, `ELEVATED`, `NO HIGH-ACUITY SIGNAL`, `INSUFFICIENT DATA`, `OUT OF SCOPE (under 18)`.
+No language model is used in any decision. Rules and sources: [`docs/RULES.md`](docs/RULES.md).
+
+## Run it
+
+```bash
+npm ci
+npm run dev        # app on http://localhost:5173
+npm test           # 31 unit and property tests
+npm run eval       # reproduces public/evaluation_results.json from data/triage.csv
+npm run build      # static site in dist/
+```
+
+Requires Node 22. No environment variables, no API keys.
+
+## Evaluation (one command: `npm run eval`)
+
+- **Task:** flag patients the ED nurse later assigned ESI 1-2, using only vitals and chief complaint.
+- **Reference:** nurse-assigned ESI (`acuity`) in MIMIC-IV-ED Demo v2.2 `triage.csv` (see [`data/README.md`](data/README.md)).
+- **Comparison:** NEWS2 >= 5 and Shock Index >= 1.0, plus Relay with and without complaint text.
+- **Metrics:** sensitivity (abstentions counted as misses), confident misses, over-triage (ESI 3-5 flagged), abstention rate, 95% Wilson intervals, a nurse-ESI by Relay-level table, and the list of failure cases.
+- **Stress test:** each complete case loses or corrupts one core vital (seed `20261204`); we count alarmed cases that end up reassuring.
+- **Reproducibility:** fixed seed, rules version and dataset SHA-256 are written into `evaluation_results.json`. The rules were frozen (git tag `rules-frozen-v2.0.0`) before the data was opened and were not tuned on it.
+
+Results: see the **Evaluation & limits** tab and `public/evaluation_results.json`. _Numbers are filled in after the evaluation run on the real data._
+
+### What the evaluation cannot tell you
+
+100 patients is tiny and the intervals are wide. Vitals are ED triage values, not ambulance values. The reference is a nurse's
+judgement. Adults only. One US hospital. No consciousness field in the dataset. Relay does not predict ESI levels and must not
+be read as an ESI calculator.
+
+## Who benefits, and who could be harmed
+
+See the **Who benefits, who could be harmed** tab. In short: ED teams and paramedics may gain a faster, structured handover; harm
+comes from over-trust of a ROUTINE label, alarm fatigue, wrong handling of groups the thresholds do not model, free-text privacy
+leaks, and automation bias.
+
+## Privacy
+
+Everything runs in the browser. No server, no account, no analytics. Cases are kept in `localStorage` and a `BroadcastChannel`
+so two windows can sync. There is no patient name field. Pattern scrubbing removes national IDs, phone numbers, e-mails and
+"name is ..." phrases but **cannot** find a bare name. Optional dictation uses the browser's speech service, which may send audio
+to its vendor.
+
+## Known limitations
+
+Adult thresholds only. Several thresholds are the author's judgement, not a guideline (listed in `docs/RULES.md`). Keyword
+complaint matching ignores negation. No real ambulance data. No field testing. This demo has no authentication.
+
+## What I would do with another month
+
+Validate on real ambulance data and the ESI handbook cases, add clinician-reviewed pediatric thresholds, build noise-robust voice
+capture and ECG upload (neither exists today), run a usability study with paramedics and ED nurses, and add a secure backend.
+
+## Attribution
+
+- MIMIC-IV-ED Demo v2.2: Johnson, Bulgarelli, Pollard, Celi, Mark, Horng. PhysioNet. ODbL. Goldberger et al., Circulation 2000.
+- NEWS2: Royal College of Physicians, 2017. ESI: AHRQ Implementation Handbook v4; ENA v5.
+- IMIST-AMBO: Iedema et al., BMJ Quality & Safety 2012.
+- Libraries: React, Vite, Tailwind CSS, Vitest, tsx.
+- Code in this repository was written with AI assistance (Claude, Anthropic) and reviewed by the author.
+- Relay v1 (Colab prototype, DSH Hacks V2): https://github.com/Mohamedjalilo/RELAY. v2 is a rewrite: new architecture, rules and evaluation.

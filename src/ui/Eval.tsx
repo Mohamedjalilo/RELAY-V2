@@ -1,0 +1,156 @@
+import { useEffect, useState } from "react";
+
+type CI = { p: number | null; lo: number | null; hi: number | null };
+const pct = (c: CI) => (c.p === null ? "n/a" : `${(c.p * 100).toFixed(1)}%`);
+const ci = (c: CI) => (c.p === null ? "" : `(${(c.lo! * 100).toFixed(0)}-${(c.hi! * 100).toFixed(0)})`);
+
+function Cell({ c }: { c: CI }) {
+  return <td className="px-2 py-1.5 text-right tabular-nums">{pct(c)} <span className="text-[11px] text-slate-500">{ci(c)}</span></td>;
+}
+
+export function EvalPanel() {
+  const [d, setD] = useState<any>(null);
+  const [state, setState] = useState<"loading" | "missing" | "ok">("loading");
+  const [open, setOpen] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch(`${import.meta.env.BASE_URL}evaluation_results.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j) => { setD(j); setState("ok"); })
+      .catch(() => setState("missing"));
+  }, []);
+
+  if (state === "loading") return <p className="p-6 text-sm text-slate-600">Loading evaluation…</p>;
+  if (state === "missing")
+    return (
+      <div className="rounded-xl border border-slate-300 bg-white p-6 text-sm">
+        <b>No evaluation file found.</b> Run <code className="rounded bg-slate-100 px-1">npm run eval</code> to produce <code className="rounded bg-slate-100 px-1">public/evaluation_results.json</code>.
+      </div>
+    );
+
+  const m = d.meta;
+  const sens = d.methods.find((x: any) => x.id === "relay_critical_plus_elevated");
+  const news = d.methods.find((x: any) => x.id === "baseline_news2_ge5");
+  const failureSets: [string, string, any[]][] = [
+    ["relayMissedHighAcuity", "Relay called ROUTINE on a nurse-assigned ESI 1-2 patient (a miss)", d.failures.relayMissedHighAcuity],
+    ["relayAbstainedOnHighAcuity", "Relay refused to call an ESI 1-2 patient (abstained)", d.failures.relayAbstainedOnHighAcuity],
+    ["baselineNews2CaughtRelayDidNot", "NEWS2 caught an ESI 1-2 patient that Relay did not flag", d.failures.baselineNews2CaughtRelayDidNot],
+    ["relayFalseAlarmsOnLowAcuity", "Relay flagged an ESI 4-5 patient (false alarm)", d.failures.relayFalseAlarmsOnLowAcuity],
+  ];
+
+  return (
+    <div className="space-y-5">
+      {m.synthetic && <div className="rounded-lg border-2 border-red-600 bg-red-50 p-3 text-sm font-bold text-red-800">SYNTHETIC TEST DATA. These numbers are meaningless.</div>}
+
+      <div className="rounded-xl border border-slate-300 bg-white p-5">
+        <h2 className="text-lg font-bold">What was measured</h2>
+        <p className="mt-1 text-sm text-slate-700">
+          Can Relay flag patients that the ED triage nurse later assigned <b>ESI 1 or 2</b>, using only vitals and chief complaint? Reference standard: the nurse-assigned ESI in <b>{m.dataset}</b>.
+          {" "}{m.rowsEvaluated} stays evaluated ({sens.nPos} positives), {m.rowsExcludedNoAcuity} excluded for missing acuity. Rules were fixed before this data was opened and not tuned on it.
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[
+            ["Sensitivity (abstain = miss)", sens.sensitivityStrict],
+            ["Confident misses of ESI 1-2", sens.criticalUnderTriage],
+            ["ESI 3-5 flagged (over-triage)", sens.overTriage],
+            ["Sent to human review (abstained)", sens.abstention],
+          ].map(([l, c]: any) => (
+            <div key={l} className="rounded-lg bg-slate-50 p-3">
+              <div className="text-2xl font-extrabold tabular-nums">{pct(c)}</div>
+              <div className="text-[11px] text-slate-500">95% CI {ci(c)}</div>
+              <div className="mt-1 text-xs font-semibold text-slate-700">{l}</div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-slate-500">Shown for the sensitive operating point (CRITICAL or ELEVATED = flag). NEWS2 ≥ 5 baseline: sensitivity {pct(news.sensitivityStrict)}, over-triage {pct(news.overTriage)}.</p>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-5">
+        <h2 className="text-lg font-bold">Comparison</h2>
+        <table className="mt-2 w-full text-sm">
+          <thead className="text-left text-xs text-slate-500">
+            <tr><th className="px-2 py-1">Method</th><th className="px-2 py-1 text-right">Sensitivity (strict)</th><th className="px-2 py-1 text-right">Confident misses</th><th className="px-2 py-1 text-right">Over-triage</th><th className="px-2 py-1 text-right">Abstains</th></tr>
+          </thead>
+          <tbody>
+            {d.methods.map((x: any) => (
+              <tr key={x.id} className="border-t border-slate-100" title={x.describe}>
+                <td className="px-2 py-1.5 font-semibold">{x.label}</td>
+                <Cell c={x.sensitivityStrict} /><Cell c={x.criticalUnderTriage} /><Cell c={x.overTriage} /><Cell c={x.abstention} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 text-xs text-slate-500">Brackets are 95% Wilson intervals. Hover a row for its definition. Baselines treat missing values as normal; Relay abstains.</p>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-5">
+        <h2 className="text-lg font-bold">Nurse ESI vs Relay level</h2>
+        <table className="mt-2 w-full text-sm">
+          <thead className="text-left text-xs text-slate-500"><tr><th className="px-2 py-1"> </th>{["CRITICAL", "ELEVATED", "ROUTINE", "INSUFFICIENT_DATA"].map((h) => <th key={h} className="px-2 py-1 text-right">{h.replace("_", " ")}</th>)}</tr></thead>
+          <tbody>
+            {Object.entries(d.confusionNurseEsiByRelayLevel).map(([k, row]: any) => (
+              <tr key={k} className="border-t border-slate-100"><td className="px-2 py-1.5 font-semibold">{k}</td>{["CRITICAL", "ELEVATED", "ROUTINE", "INSUFFICIENT_DATA"].map((h) => <td key={h} className="px-2 py-1.5 text-right tabular-nums">{row[h]}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="rounded-xl border border-slate-300 bg-white p-5">
+        <h2 className="text-lg font-bold">Pre-hospital stress test</h2>
+        <p className="mt-1 text-sm text-slate-700">{d.stress.description}</p>
+        <table className="mt-3 w-full text-sm">
+          <thead className="text-left text-xs text-slate-500"><tr><th className="px-2 py-1">Perturbation</th><th className="px-2 py-1 text-right">Trials</th><th className="px-2 py-1 text-right">Relay: alarmed → ROUTINE</th><th className="px-2 py-1 text-right">NEWS2: alarmed → negative</th><th className="px-2 py-1 text-right">Shock Index: alarmed → negative</th></tr></thead>
+          <tbody>
+            {(["drop", "garbage"] as const).map((k) => (
+              <tr key={k} className="border-t border-slate-100">
+                <td className="px-2 py-1.5 font-semibold">{k === "drop" ? "Value missing" : "Value garbage"}</td>
+                <td className="px-2 py-1.5 text-right tabular-nums">{d.stress[k].trials}</td>
+                <td className="px-2 py-1.5 text-right font-bold tabular-nums">{d.stress[k].relayAlarmedToRoutine}</td>
+                <td className="px-2 py-1.5 text-right tabular-nums">{d.stress[k].news2AlarmedToNegative}</td>
+                <td className="px-2 py-1.5 text-right tabular-nums">{d.stress[k].siAlarmedToNegative}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 text-xs text-slate-500">Zero for Relay is by design (a ROUTINE call needs complete core vitals), and unit tests check it. The point is the contrast: simple scores quietly turn a lost value into reassurance. {d.dataQuality.completeCoreCases} of {m.rowsEvaluated} stays had all four core vitals and were used in the stress test.</p>
+      </div>
+
+      <div className="rounded-xl border border-slate-300 bg-white p-5">
+        <h2 className="text-lg font-bold">Open the failures</h2>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {failureSets.map(([key, label, list]) => (
+            <button key={key} onClick={() => setOpen(open === key ? null : key)} className={`rounded-md border px-3 py-1.5 text-left text-xs font-semibold ${open === key ? "border-sky-700 bg-sky-50" : "border-slate-300 hover:bg-slate-50"}`}>
+              {label} <span className="text-slate-500">({list.length}{list.length >= 12 ? "+" : ""})</span>
+            </button>
+          ))}
+        </div>
+        {failureSets.filter(([k]) => k === open).map(([k, , list]) => (
+          <ul key={k} className="mt-3 space-y-2 text-sm">
+            {list.length === 0 && <li className="text-slate-600">None in this dataset.</li>}
+            {list.map((c: any) => (
+              <li key={c.stayId} className="rounded-md bg-slate-50 p-2">
+                <div className="font-mono text-xs text-slate-500">stay {c.stayId} · nurse ESI {c.nurseEsi} · Relay {c.relayLevel}</div>
+                <div>Complaint: {c.complaint || "none"}</div>
+                <div className="text-xs text-slate-600">HR {c.vitals.hr ?? "?"}, RR {c.vitals.rr ?? "?"}, SpO2 {c.vitals.spo2 ?? "?"}, BP {c.vitals.sbp ?? "?"}/{c.vitals.dbp ?? "?"}, T {c.vitals.tempC ?? "?"}</div>
+                {c.relayMissing.length > 0 && <div className="text-xs text-violet-800">Missing: {c.relayMissing.join(", ")}</div>}
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+
+      <div className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950">
+        <h2 className="text-lg font-bold">When these results stop being useful</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Tiny sample: {m.rowsEvaluated} stays. Intervals are wide. Do not read any difference between methods as proven.</li>
+          <li>Vitals here are ED triage values, not ambulance values. Motion, noise and cold hands make real pre-hospital values worse.</li>
+          <li>The reference is a nurse's ESI, which uses judgement beyond vitals. Relay does not predict ESI levels and must not be read as an ESI calculator.</li>
+          <li>Adults only. Children are refused. Not tested outside one US academic ED.</li>
+          <li>No consciousness data in the dataset, so a ROUTINE call here is easier to reach than in the app, which requires AVPU or GCS.</li>
+          <li>A ROUTINE result never means safe. A clinician decides.</li>
+        </ul>
+        <p className="mt-3 text-xs">Dataset SHA-256 <span className="font-mono">{m.datasetSha256.slice(0, 16)}…</span> · rules v{m.rulesVersion} · seed {m.seed} · Node {m.node}</p>
+      </div>
+    </div>
+  );
+}

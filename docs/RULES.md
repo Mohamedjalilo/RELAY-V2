@@ -1,0 +1,53 @@
+# Relay rules, version 2.0.0
+
+Source of truth: `src/engine/rules.ts`. This page explains where each threshold comes from and how sure we are.
+**These thresholds were fixed before the MIMIC-IV-ED Demo data was opened and were not tuned on it.** The git tag
+`rules-frozen-v2.0.0` marks the commit; the evaluation was run after that tag. Any later change to `rules.ts` must bump
+`RULES_VERSION` and the results file records the version it was produced with.
+
+Relay is a screening aid. It does not compute an ESI level. ESI depends on life-saving-intervention and expected-resource
+judgements that vitals cannot supply.
+
+## Outcomes
+
+| Level | Meaning |
+|---|---|
+| CRITICAL | Pattern like ESI 1-2. Pre-alert the resuscitation team. |
+| ELEVATED | Danger-zone style findings or a high-risk complaint. Physician review before routing. |
+| ROUTINE | No high-acuity signal in **complete** core data. Not a statement that the patient is safe. |
+| INSUFFICIENT_DATA | Core data missing or implausible and nothing present is already alarming. Relay refuses to guess. |
+| OUT_OF_SCOPE | Under 18. No validated pediatric thresholds. Relay refuses. |
+
+Core data for ROUTINE: HR, RR, SpO2, SBP, and AVPU or GCS (the app), plus age. A critical or elevated finding stands even
+when other data is missing, because missing data can only block a reassuring call.
+
+## Thresholds (adults)
+
+| Rule | Threshold | Basis |
+|---|---|---|
+| E_HR / E_RR / E_SPO2 | HR > 100, RR > 20, SpO2 < 92% | ESI v4 "danger zone vitals" for adults (AHRQ handbook). Used only to raise concern. |
+| C_SPO2 | SpO2 < 90% | Clinical convention for severe hypoxaemia. Author's choice. |
+| C_SBP | SBP < 90 | Common hypotension/shock cut-off. Also the lowest NEWS2 band edge. |
+| C_MAP | MAP < 65 | Surviving Sepsis Campaign target. |
+| C_SI / E_SI | Shock index (HR/SBP) >= 1.2 critical, >= 1.0 elevated | Literature supports 0.9-1.0 as abnormal. The 1.2 critical cut is the author's choice. |
+| C_HR | HR > 130 or < 40 | Author's choice, aligned with NEWS2 top band (>=131, <=40). |
+| C_RR | RR > 30 or < 8 | Author's choice. NEWS2 scores >=25 and <=8 as 3 points. |
+| C_AVPU / C_GCS | AVPU P or U, GCS <= 8 | Standard coma / airway-risk convention. |
+| E_AVPU / E_GCS | AVPU V, GCS 9-13 | Standard. |
+| E_SBP | SBP 90-99 | Author's choice (qSOFA uses <= 100). |
+| E_TEMP | >= 39.5 or <= 35 C | Author's choice. |
+| E_CC_* | High-risk complaint keywords (English and Egyptian Arabic) | Author's list in `HIGH_RISK_COMPLAINTS`. Crude string matching. |
+
+"Author's choice" means a defensible convention reviewed by one clinician (the author, an intern), not a guideline
+recommendation. A clinical advisory review would be the next step.
+
+## Plausibility ranges (outside = treated as missing)
+
+HR 20-300, RR 4-80, SpO2 50-100, SBP 40-300, DBP 15-200 and below SBP, Temp 25-45 C, GCS 3-15.
+
+## Known limits
+
+- Population-agnostic: athletes, beta-blocked patients, chronic lung disease and pregnancy are not modelled.
+- Complaint matching is keyword based. Misspellings, negations ("no chest pain") and other languages are not handled; a
+  negated complaint still raises ELEVATED, which errs towards caution.
+- Thresholds have never been validated on ambulance-measured data.
