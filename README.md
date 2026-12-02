@@ -57,6 +57,11 @@ Full text in `docs/DEVPOST.md`. In short: ED teams and paramedics may gain a fas
 comes from over-trust of a ROUTINE label, alarm fatigue, wrong handling of groups the thresholds do not model, free-text privacy
 leaks, and automation bias.
 
+## Optional cloud speech-to-text (Vercel only)
+
+`api/transcribe.ts` is a small Vercel Function that sends recorded audio to Google Gemini **for speech-to-text only** (temperature 0, "transcribe exactly as spoken"). It makes no clinical decision: the transcript goes back to the browser where fixed rules fill the form and the paramedic checks every field. The key is the `GEMINI_API_KEY` environment variable on the server and never reaches the browser. Without it (for example on GitHub Pages) the app falls back to the browser's own dictation, and the sample transcripts always work. Limits: about 60 s of audio per request, 12 requests per minute per IP (best effort).
+Transcription accuracy has not been measured; that is why every filled field is highlighted for confirmation.
+
 ## Privacy
 
 Everything runs in the browser. No server, no account, no analytics. Cases are kept in `localStorage` and a `BroadcastChannel`
@@ -79,6 +84,7 @@ capture and ECG upload (neither exists today), run a usability study with parame
 - MIMIC-IV-ED Demo v2.2: Johnson, Bulgarelli, Pollard, Celi, Mark, Horng. PhysioNet. ODbL. Goldberger et al., Circulation 2000.
 - NEWS2: Royal College of Physicians, 2017. ESI: AHRQ Implementation Handbook v4; ENA v5.
 - IMIST-AMBO: Iedema et al., BMJ Quality & Safety 2012.
+- Speech-to-text (optional, Vercel deployment only): Google Gemini API (gemini-2.5-flash, gemini-2.5-flash-lite).
 - Libraries: React, Vite, Tailwind CSS, Vitest, tsx.
 - Code in this repository was written with AI assistance (Claude, Anthropic) and reviewed by the author.
 - Relay v1 (Colab prototype, DSH Hacks V2): https://github.com/Mohamedjalilo/RELAY. v2 is a rewrite: new architecture, rules and evaluation.

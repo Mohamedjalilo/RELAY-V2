@@ -1,4 +1,5 @@
 import { normalizeDigits } from "./redact";
+import { wordsToDigits } from "./numberwords";
 import type { Avpu } from "./types";
 
 /**
@@ -22,7 +23,7 @@ const FILL = String.raw`[\s:=]*(?:is|of|at|about|around|حوالي|نحو|تقر
 const NUM = String.raw`(\d{1,3}(?:\.\d)?)`;
 
 export function extractFromTranscript(raw: string): Extracted {
-  let text = normalizeDigits(raw ?? "").replace(/٫/g, ".");
+  let text = wordsToDigits(normalizeDigits(raw ?? "").replace(/٫/g, "."));
   const out: Extracted = { complaint: "", hits: [] };
   const spans: [number, number][] = [];
   const hit = (key: string, label: string, value: string, m: RegExpExecArray) => {

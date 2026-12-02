@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { buildCard, type HandoffForm } from "../engine/handoff";
 import { assess } from "../engine/rules";
 import { extractFromTranscript, SAMPLE_TRANSCRIPTS, type Extracted } from "../engine/extract";
@@ -31,6 +31,15 @@ export function EmsPanel() {
   const [auto, setAuto] = useState<Set<string>>(new Set());
   const [hits, setHits] = useState<Extracted["hits"]>([]);
   const recRef = useRef<any>(null);
+  const mediaRef = useRef<{ rec: MediaRecorder; stream: MediaStream; chunks: Blob[] } | null>(null);
+  const [serverStt, setServerStt] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+
+  const STT_URL = (import.meta.env.VITE_TRANSCRIBE_URL as string | undefined) ?? "/api/transcribe";
+  useEffect(() => {
+    // Cloud transcription is used only when the server reports it is configured. Otherwise we fall back to the browser's own engine.
+    fetch(STT_URL).then((r) => (r.ok ? r.json() : null)).then((j) => setServerStt(Boolean(j?.ok && j?.configured))).catch(() => setServerStt(false));
+  }, [STT_URL]);
 
   const unauto = (k: string) => setAuto((a) => { if (!a.has(k)) return a; const n = new Set(a); n.delete(k); return n; });
   const set = <K extends keyof HandoffForm>(k: K, v: HandoffForm[K]) => { setSentId(null); unauto(k as string); setForm((f) => ({ ...f, [k]: v })); };
@@ -63,9 +72,34 @@ export function EmsPanel() {
   const hasName = /\bname\b|اسم/i.test(form.complaint + form.findings + form.other);
 
   const SR = (globalThis as any).SpeechRecognition || (globalThis as any).webkitSpeechRecognition;
-  const toggleMic = () => {
-    if (listening) { recRef.current?.stop(); return; }
+  const toggleMic = async () => {
     setMicMsg("");
+    if (listening) { if (serverStt) mediaRef.current?.rec.stop(); else recRef.current?.stop(); return; }
+    if (serverStt) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        const rec = new MediaRecorder(stream);
+        const chunks: Blob[] = [];
+        rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+        rec.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          setListening(false); setTranscribing(true);
+          try {
+            const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+            const b64 = await new Promise<string>((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1] ?? ""); fr.readAsDataURL(blob); });
+            const r = await fetch(STT_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ audio_b64: b64, mime_type: (rec.mimeType || "audio/webm").split(";")[0], lang: speechLang === "ar-EG" ? "ar" : "en" }) });
+            const j = await r.json();
+            if (j.ok) { setTranscript(j.transcript); if (j.transcript) fillFrom(j.transcript); else setMicMsg("No speech detected. Try again closer to the microphone."); }
+            else setMicMsg(j.error || "Transcription failed. Type or paste the transcript, or use a sample.");
+          } catch { setMicMsg("Transcription failed. Type or paste the transcript, or use a sample."); }
+          setTranscribing(false);
+        };
+        mediaRef.current = { rec, stream, chunks };
+        rec.start(); setListening(true);
+        setTimeout(() => rec.state === "recording" && rec.stop(), 55000); // keep clips short
+      } catch { setMicMsg("Microphone is blocked or missing. Type or paste the transcript, or use a sample."); }
+      return;
+    }
     try {
       const rec = new SR();
       rec.lang = speechLang; rec.interimResults = false; rec.continuous = true;
@@ -97,12 +131,12 @@ export function EmsPanel() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-sm font-bold text-sky-900">🎙 Voice handover → fields</div>
             <div className="flex items-center gap-1.5">
-              {SR && (
+              {(SR || serverStt) && (
                 <>
                   <select aria-label="Dictation language" className="rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs" value={speechLang} onChange={(e) => setSpeechLang(e.target.value as any)}>
                     <option value="en-US">English</option><option value="ar-EG">عربي (مصري)</option>
                   </select>
-                  <button type="button" onClick={toggleMic} aria-pressed={listening} className={`rounded-md px-3 py-1.5 text-xs font-bold ${listening ? "bg-red-600 text-white" : "bg-slate-800 text-white"}`}>{listening ? "■ Stop" : "● Record"}</button>
+                  <button type="button" onClick={toggleMic} aria-pressed={listening} className={`rounded-md px-3 py-1.5 text-xs font-bold ${listening ? "bg-red-600 text-white" : "bg-slate-800 text-white"}`}>{listening ? "■ Stop" : transcribing ? "Transcribing…" : "● Record"}</button>
                 </>
               )}
               <button type="button" onClick={() => { setTranscript(SAMPLE_TRANSCRIPTS.en); fillFrom(SAMPLE_TRANSCRIPTS.en); }} className="rounded-md border border-sky-400 bg-white px-2.5 py-1.5 text-xs font-semibold text-sky-900">Sample EN</button>
@@ -112,7 +146,7 @@ export function EmsPanel() {
           <textarea dir="auto" aria-label="Transcript" className={input + " mt-2 min-h-[64px]"} value={transcript} onChange={(e) => setTranscript(e.target.value)} placeholder="Speak, type or paste the radio handover. Example: Male 67 years old, BP 82 over 50, pulse 128, oxygen saturation 91…" />
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <button type="button" disabled={!transcript.trim()} onClick={() => fillFrom(transcript)} className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40">Fill fields from transcript</button>
-            <span className="text-[11px] text-slate-600">Extraction runs in your browser with fixed rules, not a language model. It fills only what was said. Check every amber field.</span>
+            <span className="text-[11px] text-slate-600">Fixed rules fill the fields (no language model decides anything). It fills only what was said. Check every amber field.{serverStt && " Recording is sent to Google Gemini for speech-to-text only."}</span>
           </div>
           {micMsg && <div className="mt-1 text-xs font-semibold text-red-700">{micMsg}</div>}
           {hits.length > 0 && (
