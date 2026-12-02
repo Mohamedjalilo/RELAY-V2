@@ -4,7 +4,8 @@
 
 Research prototype for the *AI for Medicine* student hackathon. Not a medical device. Not clinical advice.
 
-Live demo: https://mohamedjalilo.github.io/RELAY-V2/ (no install, no API key; demo paramedic sign-in is prefilled: EMS001 / 2580; published from this repository with GitHub Pages).
+Live demo: **https://relay-v2-eight.vercel.app** (with cloud speech-to-text) · mirror without cloud speech: https://mohamedjalilo.github.io/RELAY-V2/
+No install and no API key needed by the viewer. The demo paramedic (EMS001) is signed in automatically.
 
 ## For reviewers: where to look
 
