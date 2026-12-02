@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { buildCard, type HandoffForm } from "../engine/handoff";
 import { assess } from "../engine/rules";
+import { extractFromTranscript, SAMPLE_TRANSCRIPTS, type Extracted } from "../engine/extract";
 import { redact } from "../engine/redact";
 import type { Avpu } from "../engine/types";
 import { LEVEL_STYLE } from "./levels";
@@ -25,10 +26,37 @@ export function EmsPanel() {
   const [sentId, setSentId] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const [speechLang, setSpeechLang] = useState<"en-US" | "ar-EG">("en-US");
+  const [transcript, setTranscript] = useState("");
+  const [micMsg, setMicMsg] = useState("");
+  const [auto, setAuto] = useState<Set<string>>(new Set());
+  const [hits, setHits] = useState<Extracted["hits"]>([]);
   const recRef = useRef<any>(null);
 
-  const set = <K extends keyof HandoffForm>(k: K, v: HandoffForm[K]) => { setSentId(null); setForm((f) => ({ ...f, [k]: v })); };
-  const setV = (k: string, v: number | string | undefined) => { setSentId(null); setForm((f) => ({ ...f, vitals: { ...f.vitals, [k]: v } })); };
+  const unauto = (k: string) => setAuto((a) => { if (!a.has(k)) return a; const n = new Set(a); n.delete(k); return n; });
+  const set = <K extends keyof HandoffForm>(k: K, v: HandoffForm[K]) => { setSentId(null); unauto(k as string); setForm((f) => ({ ...f, [k]: v })); };
+  const setV = (k: string, v: number | string | undefined) => { setSentId(null); unauto(k); setForm((f) => ({ ...f, vitals: { ...f.vitals, [k]: v } })); };
+
+  const fillFrom = (text: string) => {
+    const x = extractFromTranscript(text);
+    const keys = new Set<string>();
+    setSentId(null);
+    // A new transcript is a new patient: start from an empty form so nothing carries over from the previous one.
+    setForm(() => {
+      const v: HandoffForm["vitals"] = {};
+      const nf: HandoffForm = { ...EMPTY_FORM, vitals: v };
+      for (const k of ["hr", "rr", "spo2", "sbp", "dbp", "tempC", "gcs", "avpu"] as const) if (x[k] !== undefined) { (v as any)[k] = x[k]; keys.add(k); }
+      if (x.ageYears !== undefined) { nf.ageYears = x.ageYears; keys.add("ageYears"); }
+      if (x.sex) { nf.sex = x.sex; keys.add("sex"); }
+      if (x.etaMinutes !== undefined) { nf.etaMinutes = x.etaMinutes; keys.add("etaMinutes"); }
+      if (x.allergies) { nf.allergies = x.allergies; keys.add("allergies"); }
+      if (x.medications) { nf.medications = x.medications; keys.add("medications"); }
+      if (x.complaint) { nf.complaint = x.complaint; keys.add("complaint"); }
+      return nf;
+    });
+    setAuto(keys);
+    setHits(x.hits);
+  };
+  const tag = (k: string) => (auto.has(k) ? " !border-amber-500 !bg-amber-50" : "");
 
   const live = useMemo(() => assess({ ageYears: form.ageYears, sex: form.sex, vitals: form.vitals, complaint: redact(form.complaint + " " + form.findings).text }), [form]);
   const st = LEVEL_STYLE[live.level];
@@ -37,12 +65,19 @@ export function EmsPanel() {
   const SR = (globalThis as any).SpeechRecognition || (globalThis as any).webkitSpeechRecognition;
   const toggleMic = () => {
     if (listening) { recRef.current?.stop(); return; }
-    const rec = new SR();
-    rec.lang = speechLang; rec.interimResults = false; rec.continuous = false;
-    rec.onresult = (e: any) => set("complaint", (form.complaint ? form.complaint + " " : "") + e.results[0][0].transcript);
-    rec.onend = () => setListening(false);
-    rec.onerror = () => setListening(false);
-    recRef.current = rec; setListening(true); rec.start();
+    setMicMsg("");
+    try {
+      const rec = new SR();
+      rec.lang = speechLang; rec.interimResults = false; rec.continuous = true;
+      rec.onresult = (e: any) => {
+        let t = "";
+        for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " ";
+        setTranscript(t.trim());
+      };
+      rec.onend = () => setListening(false);
+      rec.onerror = (e: any) => { setListening(false); setMicMsg(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microphone is blocked here. Type or paste the transcript, or use a sample." : `Dictation error: ${e.error}`); };
+      recRef.current = rec; setListening(true); rec.start();
+    } catch { setMicMsg("Dictation is not available here. Type or paste the transcript, or use a sample."); }
   };
 
   const send = () => {
@@ -58,60 +93,77 @@ export function EmsPanel() {
         <span className="text-xs text-sky-200">Step 1 of 2: enter, review, send</span>
       </header>
       <div className="space-y-4 p-4">
+        <div className="rounded-xl border border-sky-300 bg-sky-50 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-sm font-bold text-sky-900">🎙 Voice handover → fields</div>
+            <div className="flex items-center gap-1.5">
+              {SR && (
+                <>
+                  <select aria-label="Dictation language" className="rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs" value={speechLang} onChange={(e) => setSpeechLang(e.target.value as any)}>
+                    <option value="en-US">English</option><option value="ar-EG">عربي (مصري)</option>
+                  </select>
+                  <button type="button" onClick={toggleMic} aria-pressed={listening} className={`rounded-md px-3 py-1.5 text-xs font-bold ${listening ? "bg-red-600 text-white" : "bg-slate-800 text-white"}`}>{listening ? "■ Stop" : "● Record"}</button>
+                </>
+              )}
+              <button type="button" onClick={() => { setTranscript(SAMPLE_TRANSCRIPTS.en); fillFrom(SAMPLE_TRANSCRIPTS.en); }} className="rounded-md border border-sky-400 bg-white px-2.5 py-1.5 text-xs font-semibold text-sky-900">Sample EN</button>
+              <button type="button" onClick={() => { setTranscript(SAMPLE_TRANSCRIPTS.ar); fillFrom(SAMPLE_TRANSCRIPTS.ar); }} className="rounded-md border border-sky-400 bg-white px-2.5 py-1.5 text-xs font-semibold text-sky-900">Sample عربي</button>
+            </div>
+          </div>
+          <textarea dir="auto" aria-label="Transcript" className={input + " mt-2 min-h-[64px]"} value={transcript} onChange={(e) => setTranscript(e.target.value)} placeholder="Speak, type or paste the radio handover. Example: Male 67 years old, BP 82 over 50, pulse 128, oxygen saturation 91…" />
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button type="button" disabled={!transcript.trim()} onClick={() => fillFrom(transcript)} className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40">Fill fields from transcript</button>
+            <span className="text-[11px] text-slate-600">Extraction runs in your browser with fixed rules, not a language model. It fills only what was said. Check every amber field.</span>
+          </div>
+          {micMsg && <div className="mt-1 text-xs font-semibold text-red-700">{micMsg}</div>}
+          {hits.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1" aria-label="Fields filled from transcript">
+              {hits.map((h) => <span key={h.key} title={`from: "${h.snippet}"`} className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">{h.label} {h.value}</span>)}
+            </div>
+          )}
+        </div>
+
         <div>
-          <div className="mb-1.5 text-xs font-semibold text-slate-600">Load a published scenario (one click)</div>
+          <div className="mb-1.5 text-xs font-semibold text-slate-600">Or load a scenario (one click)</div>
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.map((p) => (
-              <button key={p.id} title={p.hint} onClick={() => { setSentId(null); setForm(p.form); }}
+              <button key={p.id} title={p.hint} onClick={() => { setSentId(null); setForm(p.form); setAuto(new Set()); setHits([]); }}
                 className="rounded-full border border-sky-300 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-900 hover:bg-sky-100">
                 {p.title}
               </button>
             ))}
-            <button onClick={() => { setSentId(null); setForm(EMPTY_FORM); }} className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">Clear</button>
+            <button onClick={() => { setSentId(null); setForm(EMPTY_FORM); setAuto(new Set()); setHits([]); setTranscript(""); }} className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">Clear</button>
           </div>
         </div>
 
-        <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          There is no name field on purpose. Do not type the patient's name, national ID or phone. Pattern-based scrubbing removes IDs and phones but cannot find a bare name.
-        </div>
-
         <div className="grid grid-cols-4 gap-3">
-          <Field label="Age (years)"><input className={input} inputMode="numeric" value={show(form.ageYears)} onChange={(e) => set("ageYears", num(e.target.value))} /></Field>
+          <Field label="Age (years)"><input className={input + tag("ageYears")} inputMode="numeric" value={show(form.ageYears)} onChange={(e) => set("ageYears", num(e.target.value))} /></Field>
           <Field label="Sex">
-            <select className={input} value={form.sex} onChange={(e) => set("sex", e.target.value as any)}>
+            <select className={input + tag("sex")} value={form.sex} onChange={(e) => set("sex", e.target.value as any)}>
               <option value="U">Not reported</option><option value="M">Male</option><option value="F">Female</option>
             </select>
           </Field>
-          <Field label="ETA (min)"><input className={input} inputMode="numeric" value={show(form.etaMinutes)} onChange={(e) => set("etaMinutes", num(e.target.value))} /></Field>
+          <Field label="ETA (min)"><input className={input + tag("etaMinutes")} inputMode="numeric" value={show(form.etaMinutes)} onChange={(e) => set("etaMinutes", num(e.target.value))} /></Field>
           <Field label="AVPU">
-            <select className={input} value={form.vitals.avpu ?? ""} onChange={(e) => setV("avpu", (e.target.value || undefined) as Avpu | undefined)}>
+            <select className={input + tag("avpu")} value={form.vitals.avpu ?? ""} onChange={(e) => setV("avpu", (e.target.value || undefined) as Avpu | undefined)}>
               <option value="">Not assessed</option><option value="A">A alert</option><option value="V">V voice</option><option value="P">P pain</option><option value="U">U unresponsive</option>
             </select>
           </Field>
           {([["hr", "HR /min"], ["rr", "RR /min"], ["spo2", "SpO2 %"], ["sbp", "SBP mmHg"], ["dbp", "DBP mmHg"], ["tempC", "Temp °C"], ["gcs", "GCS 3-15"]] as const).map(([k, l]) => (
-            <Field key={k} label={l}><input className={input} inputMode="decimal" value={show((form.vitals as any)[k])} onChange={(e) => setV(k, num(e.target.value))} /></Field>
+            <Field key={k} label={l}><input className={input + tag(k)} inputMode="decimal" value={show((form.vitals as any)[k])} onChange={(e) => setV(k, num(e.target.value))} /></Field>
           ))}
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <Field wide label="Mechanism / complaint">
             <div className="flex gap-2">
-              <textarea className={input + " min-h-[52px]"} value={form.complaint} onChange={(e) => set("complaint", e.target.value)} placeholder="What happened, in the paramedic's words" />
-              {SR && (
-                <div className="flex w-24 shrink-0 flex-col gap-1">
-                  <button type="button" onClick={toggleMic} aria-pressed={listening} className={`rounded-md px-2 py-1.5 text-xs font-bold ${listening ? "bg-red-600 text-white" : "bg-slate-800 text-white"}`}>{listening ? "Stop" : "🎙 Dictate"}</button>
-                  <select aria-label="Dictation language" className="rounded-md border border-slate-300 text-xs" value={speechLang} onChange={(e) => setSpeechLang(e.target.value as any)}>
-                    <option value="en-US">English</option><option value="ar-EG">عربي</option>
-                  </select>
-                </div>
-              )}
+              <textarea dir="auto" className={input + " min-h-[52px]" + tag("complaint")} value={form.complaint} onChange={(e) => set("complaint", e.target.value)} placeholder="What happened, in the paramedic's words" />
             </div>
-            {SR && <div className="mt-1 text-[11px] text-slate-500">Dictation uses the browser's speech service, which may send audio to its vendor. Optional.</div>}
+            <div className="mt-1 text-[11px] text-slate-500">Never type a name, national ID or phone number. IDs and phones are scrubbed; names cannot be.</div>
           </Field>
           <Field wide label="Injuries / illness findings"><textarea className={input} rows={2} value={form.findings} onChange={(e) => set("findings", e.target.value)} /></Field>
           <Field label="Treatment given"><textarea className={input} rows={2} value={form.treatment} onChange={(e) => set("treatment", e.target.value)} /></Field>
-          <Field label="Allergies"><textarea className={input} rows={2} value={form.allergies} onChange={(e) => set("allergies", e.target.value)} /></Field>
-          <Field label="Medications"><textarea className={input} rows={2} value={form.medications} onChange={(e) => set("medications", e.target.value)} /></Field>
+          <Field label="Allergies"><textarea dir="auto" className={input + tag("allergies")} rows={2} value={form.allergies} onChange={(e) => set("allergies", e.target.value)} /></Field>
+          <Field label="Medications"><textarea dir="auto" className={input + tag("medications")} rows={2} value={form.medications} onChange={(e) => set("medications", e.target.value)} /></Field>
           <Field label="Background"><textarea className={input} rows={2} value={form.background} onChange={(e) => set("background", e.target.value)} /></Field>
           <Field wide label="Other"><input className={input} value={form.other} onChange={(e) => set("other", e.target.value)} /></Field>
         </div>

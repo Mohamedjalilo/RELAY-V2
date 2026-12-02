@@ -1,0 +1,30 @@
+# Devpost write-up (draft; paste into the Devpost form)
+
+Fill the numbers from `public/evaluation_results.json` after `npm run eval`. Delete this note before submitting.
+
+## Problem and who has it
+An ambulance crew reports to the emergency department by radio, under noise and time pressure. Details are lost, the receiving team learns the severity late, and has little time to prepare. Patients on the way in, paramedics who give the report, and ED staff who receive it are affected. Simple early-warning scores add a specific risk: when a vital sign is missing or garbled they silently count it as normal.
+
+## Method
+Relay turns a spoken or typed handover into an IMIST-AMBO card. Fixed extraction rules (English and Egyptian Arabic) fill the fields; the paramedic checks every filled field. National IDs and phone numbers are scrubbed. A transparent rules engine returns CRITICAL, ELEVATED, NO HIGH-ACUITY SIGNAL, INSUFFICIENT DATA or OUT OF SCOPE (under 18) and lists the exact rules that fired. Missing or implausible vitals produce INSUFFICIENT DATA, never "normal". A hospital clinician confirms or overrides each case, and an override needs a written reason. No language model is used in any decision.
+Derived values: MAP = DBP + (SBP - DBP) / 3; Shock Index = HR / SBP.
+
+## Evaluation
+- Metric: sensitivity for nurse-assigned ESI 1-2 (abstentions counted as misses), confident misses, over-triage of ESI 3-5, abstention rate, 95% Wilson intervals.
+- Measurement: `npm run eval` on MIMIC-IV-ED Demo v2.2 `triage.csv` (_N_ stays), compared with NEWS2 >= 5 and Shock Index >= 1.0. Rules were frozen (git tag `rules-frozen-v2.0.0`) before the data was opened.
+- Stress test: seeded removal or corruption of one core vital per case; count alarmed cases that become reassuring.
+- Result: _fill in_.
+- When it stops being useful: tiny sample; ED rather than ambulance vitals; adults only; one US hospital; nurse judgement as reference; Relay does not predict ESI.
+
+## Who benefits, and who could be harmed
+Benefit: ED teams get a structured card and an explained early flag; paramedics get a faster handover; crews with a failing sensor are told the data is unusable.
+Harm from an error: a missed critical patient if staff over-trust a ROUTINE label; alarm fatigue from over-triage; wrong handling of groups the thresholds do not model (athletes, chronic lung disease, beta-blocked patients); privacy leaks through free text (a bare name cannot be detected); automation bias from a confident colour badge.
+
+## Limitations
+Adult thresholds only; several thresholds are the author's judgement (see `docs/RULES.md`); keyword complaint matching ignores negation; extraction rules cover a limited set of phrasings and were only unit-tested on invented transcripts; no real ambulance data; no field testing; no authentication in this demo.
+
+## What I would do with another month
+Validate on real ambulance data and ESI handbook cases; clinician-reviewed pediatric thresholds; noise-robust voice capture and ECG upload (neither exists today); a usability study with paramedics and ED nurses; a secure backend with audit storage; measure the real accuracy of voice-to-field extraction.
+
+## Attribution
+MIMIC-IV-ED Demo v2.2 (Johnson, Bulgarelli, Pollard, Celi, Mark, Horng), PhysioNet, ODbL; Goldberger et al., Circulation 2000. NEWS2: Royal College of Physicians 2017. ESI: AHRQ handbook v4, ENA v5. IMIST-AMBO: Iedema et al., BMJ Quality & Safety 2012. React, Vite, Tailwind CSS, Vitest, tsx. Code written with AI assistance (Claude, Anthropic) and reviewed by the author. Relay v1 (DSH Hacks V2): github.com/Mohamedjalilo/RELAY.

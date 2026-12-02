@@ -16,7 +16,7 @@ is missing or garbled they silently count it as normal. Relay returns **INSUFFIC
 
 Two linked screens (one page, split, or two browser windows that sync live):
 
-1. **Ambulance:** the paramedic enters or dictates the report. Relay builds an **IMIST-AMBO** handover card, scrubs national IDs and phone numbers from free text, and shows a rules-based result with the exact rules that fired.
+1. **Ambulance:** the paramedic speaks, types or pastes the radio report. Fixed rules (English and Egyptian Arabic, no language model) fill the form fields, highlighted for checking. Relay builds an **IMIST-AMBO** handover card, scrubs national IDs and phone numbers from free text, and shows a rules-based result with the exact rules that fired.
 2. **Hospital:** the ED board receives the card with a countdown to arrival. A clinician confirms or overrides (a written reason is required for an override). Every action is logged.
 
 Outcomes: `CRITICAL`, `ELEVATED`, `NO HIGH-ACUITY SIGNAL`, `INSUFFICIENT DATA`, `OUT OF SCOPE (under 18)`.
@@ -27,7 +27,7 @@ No language model is used in any decision. Rules and sources: [`docs/RULES.md`](
 ```bash
 npm ci
 npm run dev        # app on http://localhost:5173
-npm test           # 31 unit and property tests
+npm test           # 39 unit and property tests
 npm run eval       # reproduces public/evaluation_results.json from data/triage.csv
 npm run build      # static site in dist/
 ```
@@ -53,7 +53,7 @@ be read as an ESI calculator.
 
 ## Who benefits, and who could be harmed
 
-See the **Who benefits, who could be harmed** tab. In short: ED teams and paramedics may gain a faster, structured handover; harm
+Full text in `docs/DEVPOST.md`. In short: ED teams and paramedics may gain a faster, structured handover; harm
 comes from over-trust of a ROUTINE label, alarm fatigue, wrong handling of groups the thresholds do not model, free-text privacy
 leaks, and automation bias.
 

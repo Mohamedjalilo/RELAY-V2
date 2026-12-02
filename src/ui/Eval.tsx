@@ -139,18 +139,15 @@ export function EvalPanel() {
         ))}
       </div>
 
-      <div className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950">
-        <h2 className="text-lg font-bold">When these results stop being useful</h2>
+      <details className="rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-700">
+        <summary className="cursor-pointer font-semibold">Limits of this evaluation</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Tiny sample: {m.rowsEvaluated} stays. Intervals are wide. Do not read any difference between methods as proven.</li>
-          <li>Vitals here are ED triage values, not ambulance values. Motion, noise and cold hands make real pre-hospital values worse.</li>
-          <li>The reference is a nurse's ESI, which uses judgement beyond vitals. Relay does not predict ESI levels and must not be read as an ESI calculator.</li>
-          <li>Adults only. Children are refused. Not tested outside one US academic ED.</li>
-          <li>No consciousness data in the dataset, so a ROUTINE call here is easier to reach than in the app, which requires AVPU or GCS.</li>
-          <li>A ROUTINE result never means safe. A clinician decides.</li>
+          <li>{m.rowsEvaluated} stays: intervals are wide, differences between methods are not proven.</li>
+          <li>ED triage vitals, not ambulance vitals. Adults only. One US hospital. Reference is a nurse's judgement.</li>
+          <li>Relay does not predict ESI levels. No consciousness field in this dataset.</li>
         </ul>
-        <p className="mt-3 text-xs">Dataset SHA-256 <span className="font-mono">{m.datasetSha256.slice(0, 16)}…</span> · rules v{m.rulesVersion} · seed {m.seed} · Node {m.node}</p>
-      </div>
+        <p className="mt-2 text-xs text-slate-500">Dataset SHA-256 <span className="font-mono">{m.datasetSha256.slice(0, 16)}…</span> · rules v{m.rulesVersion} · seed {m.seed}</p>
+      </details>
     </div>
   );
 }
