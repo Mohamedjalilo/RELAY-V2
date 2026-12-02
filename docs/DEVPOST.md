@@ -2,6 +2,9 @@
 
 Fill the numbers from `public/evaluation_results.json` after `npm run eval`. Delete this note before submitting.
 
+## One-line
+Relay starts triage in the ambulance, before arrival, and delivers a complete handover to the ED. The ED nurse still makes the final call.
+
 ## Problem and who has it
 An ambulance crew reports to the emergency department by radio, under noise and time pressure. Details are lost, the receiving team learns the severity late, and has little time to prepare. Patients on the way in, paramedics who give the report, and ED staff who receive it are affected. Simple early-warning scores add a specific risk: when a vital sign is missing or garbled they silently count it as normal.
 
@@ -13,7 +16,7 @@ Derived values: MAP = DBP + (SBP - DBP) / 3; Shock Index = HR / SBP.
 - Metric: sensitivity for nurse-assigned ESI 1-2 (abstentions counted as misses), confident misses, over-triage of ESI 3-5, abstention rate, 95% Wilson intervals.
 - Measurement: `npm run eval` on MIMIC-IV-ED Demo v2.2 `triage.csv` (222 stays, 207 with a nurse-assigned ESI), compared with NEWS2 >= 5 and Shock Index >= 1.0. Rules were frozen (commit `0625901`) before the data was opened.
 - Stress test: seeded removal or corruption of one core vital per case; count alarmed cases that become reassuring.
-- Result: see the table in README.md. At the sensitive setting Relay flagged 56% of stays and caught 68.7% (95% CI 60-76) of ESI 1-2 patients, with 26% confident misses and 3.4% abstentions; the simple baseline 'any abnormal NEWS2 component' caught 72.2% while flagging 63%, so accuracy is not shown to be better. Against the real outcome (admitted vs sent home, 202 stays), the nurse caught 66% of admitted patients, Relay 62%, any abnormal vital 67%. Relay's difference is abstention: 0 of 788 corrupted-vital trials turned an alarm into ROUTINE, against 22 (NEWS2 >= 5) and 36 (Shock Index >= 1.0) when a value was removed.
+- Result: see the table in README.md. At the sensitive setting Relay flagged 56% of stays and caught 68.7% (95% CI 60-76) of ESI 1-2 patients, with 26% confident misses and 3.4% abstentions; the simple baseline 'any abnormal NEWS2 component' caught 72.2% while flagging 63%, so accuracy is not shown to be better. As a second reader (post hoc), nurse or Relay caught 81.9% of admitted patients versus 66.0% for the nurse alone (23 more), at the cost of 13 more sent-home patients flagged. Against the real outcome (admitted vs sent home, 202 stays), the nurse caught 66% of admitted patients, Relay 62%, any abnormal vital 67%. Relay's difference is abstention: 0 of 788 corrupted-vital trials turned an alarm into ROUTINE, against 22 (NEWS2 >= 5) and 36 (Shock Index >= 1.0) when a value was removed.
 - When it stops being useful: tiny sample; ED rather than ambulance vitals; adults only; one US hospital; nurse judgement as reference; Relay does not predict ESI.
 
 ## Who benefits, and who could be harmed

@@ -1,6 +1,6 @@
 # Relay
 
-**Pre-arrival screening and ambulance-to-ED handover that refuses to guess when data is missing.**
+**Pre-arrival triage support and ambulance-to-ED handover.** **Relay starts triage in the ambulance, before arrival. The ED nurse still makes the final call.** It moves the handover earlier, keeps it complete, and refuses to guess when data is missing.
 
 Research prototype for the *AI for Medicine* student hackathon. Not a medical device. Not clinical advice.
 
@@ -72,6 +72,8 @@ Requires Node 22. No environment variables, no API keys.
 | Relay (CRITICAL or ELEVATED) | 62% (54-70) | 43% (31-56) | 65% (55-74) |
 | Any abnormal vital (NEWS2 >= 1) | 67% (59-74) | 57% (44-69) | 69% (59-78) |
 
+**As a second reader (post hoc):** nurse alone caught 66.0% (58-73) of admitted patients; nurse or Relay caught 81.9% (75-87), i.e. 23 more admitted patients, at the cost of 13 more sent-home patients flagged (34.5% → 56.9%). This analysis was chosen after seeing the results.
+
 Relay and the nurse disagreed on 72 stays: 28 of 36 flagged only by the nurse were admitted, and 23 of 36 flagged only by Relay were admitted. Relay is roughly comparable to the nurse here, not better, and admission is itself an imperfect outcome.
 
 Full numbers, the nurse-ESI by Relay-level table and the failure cases: the **Evaluation** tab and `public/evaluation_results.json`.
@@ -81,6 +83,10 @@ Full numbers, the nurse-ESI by Relay-level table and the failure cases: the **Ev
 207 labelled stays from 100 patients is small and the intervals are wide, and the sample is mostly ESI 1-3. Vitals are ED triage values, not ambulance values. The reference is a nurse's
 judgement. Adults only. One US hospital. No consciousness field in the dataset. Relay does not predict ESI levels and must not
 be read as an ESI calculator.
+
+## Handover completeness (the core claim)
+
+`npm run eval:handover` reads `data/handover_test.txt`: handovers written by the author (an ED intern) in English and Egyptian Arabic, with the values actually said. It reports how many stated fields reach the card correctly, how many are wrong or missed, and how many values were **invented** for things never said. The extractor was frozen before the set was written (see `docs/RULES.md`). Format: `data/handover_test.TEMPLATE.txt`.
 
 ## Who benefits, and who could be harmed
 

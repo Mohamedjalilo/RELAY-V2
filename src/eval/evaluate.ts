@@ -245,6 +245,17 @@ if (staysPath) {
     source: "edstays.csv disposition. ADMITTED or TRANSFER = admitted; HOME = discharged; left/eloped/other excluded.",
     all: summarize(joined),
     ambulanceArrivals: summarize(joined.filter((x) => x.ambulance)),
+    // Post hoc (idea came after seeing results): Relay as a second reader next to the nurse.
+    secondReaderPostHoc: (() => {
+      const a = joined.filter((x) => x.admitted), h = joined.filter((x) => !x.admitted);
+      const either = (x: Row3) => x.nurse || x.relay === "pos";
+      return {
+        nurseAlone: { admittedCaught: wilson(a.filter((x) => x.nurse).length, a.length), homeFlagged: wilson(h.filter((x) => x.nurse).length, h.length) },
+        nurseOrRelay: { admittedCaught: wilson(a.filter(either).length, a.length), homeFlagged: wilson(h.filter(either).length, h.length) },
+        extraAdmittedCaught: a.filter((x) => !x.nurse && x.relay === "pos").length,
+        extraHomeFlagged: h.filter((x) => !x.nurse && x.relay === "pos").length,
+      };
+    })(),
     agreement: {
       bothFlag: cell(true, true),
       nurseOnly: cell(true, false),

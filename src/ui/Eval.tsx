@@ -112,6 +112,11 @@ export function EvalPanel() {
               <div key={k} className="rounded-lg bg-slate-50 p-3"><div className="text-xs font-semibold text-slate-600">{l}</div><div className="text-lg font-extrabold">{d.outcome.agreement[k].admitted} / {d.outcome.agreement[k].n}</div><div className="text-[11px] text-slate-500">admitted</div></div>
             ))}
           </div>
+          {d.outcome.secondReaderPostHoc && (
+            <div className="mt-3 rounded-lg border border-sky-300 bg-sky-50 p-3 text-sm">
+              <b>Relay as a second reader (post hoc):</b> nurse alone caught {pct(d.outcome.secondReaderPostHoc.nurseAlone.admittedCaught)} of admitted patients; nurse <i>or</i> Relay caught {pct(d.outcome.secondReaderPostHoc.nurseOrRelay.admittedCaught)} {ci(d.outcome.secondReaderPostHoc.nurseOrRelay.admittedCaught)}. That is {d.outcome.secondReaderPostHoc.extraAdmittedCaught} more admitted patients, at the cost of flagging {d.outcome.secondReaderPostHoc.extraHomeFlagged} more who went home (sent-home flagged {pct(d.outcome.secondReaderPostHoc.nurseAlone.homeFlagged)} → {pct(d.outcome.secondReaderPostHoc.nurseOrRelay.homeFlagged)}). Analysis chosen after seeing the results.
+            </div>
+          )}
           <p className="mt-2 text-xs text-slate-500">{d.outcome.all.n} stays with a known outcome ({d.outcome.ambulanceArrivals.n} arrived by ambulance). Admission is an imperfect outcome: people are admitted for non-medical reasons too.</p>
         </div>
       )}

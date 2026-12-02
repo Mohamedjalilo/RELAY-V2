@@ -883,6 +883,34 @@
         "nHome": 26
       }
     },
+    "secondReaderPostHoc": {
+      "nurseAlone": {
+        "admittedCaught": {
+          "p": 0.6597222222222222,
+          "lo": 0.5790850669711202,
+          "hi": 0.7320590488139794
+        },
+        "homeFlagged": {
+          "p": 0.3448275862068966,
+          "lo": 0.23561089257705328,
+          "hi": 0.4733222353662768
+        }
+      },
+      "nurseOrRelay": {
+        "admittedCaught": {
+          "p": 0.8194444444444444,
+          "lo": 0.7485876535758549,
+          "hi": 0.8737005779943443
+        },
+        "homeFlagged": {
+          "p": 0.5689655172413793,
+          "lo": 0.4411810447214995,
+          "hi": 0.6881820095259095
+        }
+      },
+      "extraAdmittedCaught": 23,
+      "extraHomeFlagged": 13
+    },
     "agreement": {
       "bothFlag": {
         "n": 79,

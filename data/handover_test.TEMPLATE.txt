@@ -1,0 +1,14 @@
+### 1
+Transcript: Male, 67 years old, found drowsy at home. Blood pressure 82 over 50, pulse 128, oxygen 91 percent. Responds to voice. ETA 7 minutes.
+Age: 67
+Sex: M
+BP: 82/50
+HR: 128
+RR: -
+SpO2: 91
+Temp: -
+AVPU: V
+GCS: -
+ETA: 7
+Allergies: -
+Medications: -

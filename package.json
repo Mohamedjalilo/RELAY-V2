@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval": "tsx src/eval/evaluate.ts --data data/triage.csv --stays data/edstays.csv --out public/evaluation_results.json",
-    "eval:fixture": "tsx src/eval/evaluate.ts --data tests/fixtures/synthetic_triage.csv --out /tmp/evaluation_results.fixture.json --synthetic"
+    "eval:fixture": "tsx src/eval/evaluate.ts --data tests/fixtures/synthetic_triage.csv --out /tmp/evaluation_results.fixture.json --synthetic",
+    "eval:handover": "tsx src/eval/evaluate_handover.ts --data data/handover_test.txt --out public/handover_results.json"
   },
   "dependencies": {
     "react": "^19.0.0",
