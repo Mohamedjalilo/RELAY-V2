@@ -7,6 +7,7 @@ import type { Avpu } from "../engine/types";
 import { LEVEL_STYLE } from "./levels";
 import { EMPTY_FORM, PRESETS } from "./presets";
 import { store } from "./store";
+import { signIn } from "./auth";
 
 const num = (s: string): number | undefined => (s.trim() === "" ? undefined : Number(s));
 const show = (n: number | undefined) => (n === undefined || Number.isNaN(n) ? "" : String(n));
@@ -24,6 +25,10 @@ const input = "w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 te
 export function EmsPanel() {
   const [form, setForm] = useState<HandoffForm>(EMPTY_FORM);
   const [sentId, setSentId] = useState<string | null>(null);
+  const [medic, setMedic] = useState<{ code: string; name: string } | null>(null);
+  const [code, setCode] = useState("EMS001");
+  const [pin, setPin] = useState("2580");
+  const [loginErr, setLoginErr] = useState("");
   const [listening, setListening] = useState(false);
   const [speechLang, setSpeechLang] = useState<"en-US" | "ar-EG">("en-US");
   const [transcript, setTranscript] = useState("");
@@ -116,15 +121,31 @@ export function EmsPanel() {
 
   const send = () => {
     const card = buildCard(form);
-    store.add({ id: card.id, card, status: "incoming", audit: [{ at: Date.now(), actor: "Paramedic", action: "Reviewed and sent handover" }] });
+    store.add({ id: card.id, card, paramedic: medic?.name, status: "incoming", audit: [{ at: Date.now(), actor: medic?.name ?? "Paramedic", action: "Reviewed and sent handover" }] });
     setSentId(card.id);
   };
+
+  if (!medic)
+    return (
+      <section aria-label="Paramedic sign-in" className="rounded-2xl border border-slate-300 bg-white shadow-sm">
+        <header className="flex items-center justify-between rounded-t-2xl bg-[#0b2a4a] px-4 py-2.5 text-white">
+          <div className="flex items-center gap-2"><span aria-hidden>🚑</span><h2 className="text-sm font-bold tracking-wide">AMBULANCE · Paramedic sign-in</h2></div>
+        </header>
+        <form className="mx-auto max-w-sm space-y-3 p-6" onSubmit={(e) => { e.preventDefault(); const u = signIn(code, pin); if (u) { setMedic(u); setLoginErr(""); } else setLoginErr("Wrong code or PIN."); }}>
+          <label className="block text-xs font-semibold text-slate-600">Paramedic code<input className={input + " mt-1"} value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" /></label>
+          <label className="block text-xs font-semibold text-slate-600">PIN<input className={input + " mt-1"} type="password" value={pin} onChange={(e) => setPin(e.target.value)} /></label>
+          {loginErr && <div className="text-xs font-semibold text-red-700">{loginErr}</div>}
+          <button className="w-full rounded-lg bg-sky-700 py-2.5 text-sm font-bold text-white hover:bg-sky-800">Sign in</button>
+          <p className="text-[11px] text-slate-500">Demo sign-in with the codes prefilled (EMS001 / 2580). Not real security: it only records who sent each handover.</p>
+        </form>
+      </section>
+    );
 
   return (
     <section aria-label="Ambulance paramedic panel" className="rounded-2xl border border-slate-300 bg-white shadow-sm">
       <header className="flex items-center justify-between rounded-t-2xl bg-[#0b2a4a] px-4 py-2.5 text-white">
         <div className="flex items-center gap-2"><span aria-hidden>🚑</span><h2 className="text-sm font-bold tracking-wide">AMBULANCE · Paramedic</h2></div>
-        <span className="text-xs text-sky-200">Step 1 of 2: enter, review, send</span>
+        <span className="flex items-center gap-2 text-xs text-sky-200">{medic.name}<button onClick={() => setMedic(null)} className="rounded border border-sky-300/50 px-1.5 py-0.5 text-[11px] hover:bg-white/10">Sign out</button></span>
       </header>
       <div className="space-y-4 p-4">
         <div className="rounded-xl border border-sky-300 bg-sky-50 p-3">

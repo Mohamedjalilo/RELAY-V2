@@ -6,6 +6,7 @@ export interface AuditEntry { at: number; actor: string; action: string }
 export interface CaseRecord {
   id: string;
   card: HandoffCard;
+  paramedic?: string;
   status: "incoming" | "confirmed" | "overridden";
   overrideLevel?: Level;
   note?: string;

@@ -62,7 +62,7 @@ function CardDetail({ rec }: { rec: CaseRecord }) {
         <Row k="B" v={card.ambo.B} />
         <Row k="O" v={card.ambo.O} />
       </dl>
-      <div className="text-[11px] text-slate-500">IMIST-AMBO handover. {card.redactionSummary}</div>
+      <div className="text-[11px] text-slate-500">IMIST-AMBO handover{rec.paramedic ? `, sent by ${rec.paramedic}` : ""}. {card.redactionSummary}</div>
 
       <div className="rounded-lg bg-slate-50 p-3">
         {rec.status === "incoming" && !overriding && (
