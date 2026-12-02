@@ -10,6 +10,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { assess, cleanVitals, RULES_VERSION } from "../engine/rules";
+import { assess as assessV20 } from "../engine/rules_v2_0";
 import { baselineNews2Ge5, baselineShockIndex, news2 } from "../engine/baselines";
 import type { Assessment, Vitals } from "../engine/types";
 import { loadStays, loadTriage, type EdRow } from "./mimic";
@@ -44,9 +45,15 @@ interface Method {
 const methods: Method[] = [
   {
     id: "relay_critical_plus_elevated",
-    label: "Relay (CRITICAL or ELEVATED = flag)",
+    label: "Relay v2.1 (CRITICAL or ELEVATED = flag)",
     describe: "Sensitive operating point. ROUTINE = negative. INSUFFICIENT_DATA = abstain (human review).",
     predict: (_r, a) => (a.level === "CRITICAL" || a.level === "ELEVATED" ? "pos" : a.level === "ROUTINE" ? "neg" : "abstain"),
+  },
+  {
+    id: "relay_v2_0_sensitive",
+    label: "Relay v2.0 (CRITICAL or ELEVATED), frozen first version",
+    describe: "Rules v2.0.0 as first evaluated, kept for comparison.",
+    predict: (r) => { const a = assessV20({ vitals: r.vitals, complaint: r.complaint }, EVAL_OPTS); return a.level === "CRITICAL" || a.level === "ELEVATED" ? "pos" : a.level === "ROUTINE" ? "neg" : "abstain"; },
   },
   {
     id: "relay_critical_only",

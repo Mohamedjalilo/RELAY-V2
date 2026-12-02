@@ -1,0 +1,276 @@
+{
+  "meta": {
+    "source": "ESI v4 Implementation Handbook (AHRQ 2012), chapter 9, PDF pages 77-90. Case text is not redistributed.",
+    "role": "development set (rules v2.1 were written while looking at these cases)",
+    "currentRulesVersion": "2.1.0",
+    "positive": "handbook answer ESI 1 or 2",
+    "adapterNotes": "See src/eval/esiHandbook.ts. Under-18 cases are out of scope. 'Vital signs within normal limits' is converted to typical normal values.",
+    "normalVitalsAssumed": 21
+  },
+  "v2_0": {
+    "nCases": 99,
+    "nOutOfScope": 22,
+    "nPositive": 32,
+    "nNegative": 45,
+    "sensitivityStrict": {
+      "p": 0.625,
+      "lo": 0.4525440722139633,
+      "hi": 0.7706611278448665
+    },
+    "confidentMisses": {
+      "p": 0.09375,
+      "lo": 0.03240155104567083,
+      "hi": 0.24218154876313192
+    },
+    "overTriage": {
+      "p": 0.15555555555555556,
+      "lo": 0.07745423442616176,
+      "hi": 0.2878390899329196
+    },
+    "abstained": {
+      "p": 0.35064935064935066,
+      "lo": 0.2534867513603267,
+      "hi": 0.4620057654957561
+    },
+    "esi1Critical": {
+      "p": 0.6666666666666666,
+      "lo": 0.3906220869404939,
+      "hi": 0.86187990987514
+    },
+    "misses": [
+      {
+        "id": "25",
+        "esi": 2,
+        "level": "ROUTINE"
+      },
+      {
+        "id": "35",
+        "esi": 2,
+        "level": "ROUTINE"
+      },
+      {
+        "id": "50",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "57",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "58",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "66",
+        "esi": 1,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "74",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "76",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "79",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "88",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "89",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "91",
+        "esi": 2,
+        "level": "ROUTINE"
+      }
+    ],
+    "falseAlarms": [
+      {
+        "id": "17",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_RR"
+        ]
+      },
+      {
+        "id": "19",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_CC_overdose"
+        ]
+      },
+      {
+        "id": "20",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_HR"
+        ]
+      },
+      {
+        "id": "23",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_HR",
+          "E_SI"
+        ]
+      },
+      {
+        "id": "33",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_RR",
+          "E_CC_chest_pain",
+          "E_CC_dyspnea"
+        ]
+      },
+      {
+        "id": "49",
+        "esi": 4,
+        "level": "ELEVATED",
+        "rules": [
+          "E_RR"
+        ]
+      },
+      {
+        "id": "95",
+        "esi": 4,
+        "level": "CRITICAL",
+        "rules": [
+          "C_AVPU",
+          "E_CC_ams",
+          "E_CC_stroke"
+        ]
+      }
+    ]
+  },
+  "current": {
+    "nCases": 99,
+    "nOutOfScope": 22,
+    "nPositive": 32,
+    "nNegative": 45,
+    "sensitivityStrict": {
+      "p": 0.84375,
+      "lo": 0.6824585025525295,
+      "hi": 0.9313557976092527
+    },
+    "confidentMisses": {
+      "p": 0.0625,
+      "lo": 0.017310566875458913,
+      "hi": 0.2014712329186364
+    },
+    "overTriage": {
+      "p": 0.13333333333333333,
+      "lo": 0.06257148711032212,
+      "hi": 0.26177301946547427
+    },
+    "abstained": {
+      "p": 0.2857142857142857,
+      "lo": 0.1968951809926592,
+      "hi": 0.39489843014867687
+    },
+    "esi1Critical": {
+      "p": 0.8333333333333334,
+      "lo": 0.5519691353881888,
+      "hi": 0.9530348582430792
+    },
+    "misses": [
+      {
+        "id": "35",
+        "esi": 2,
+        "level": "ROUTINE"
+      },
+      {
+        "id": "76",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "88",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "89",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "91",
+        "esi": 2,
+        "level": "ROUTINE"
+      }
+    ],
+    "falseAlarms": [
+      {
+        "id": "17",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_RR"
+        ]
+      },
+      {
+        "id": "20",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_HR"
+        ]
+      },
+      {
+        "id": "23",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_HR",
+          "E_SI"
+        ]
+      },
+      {
+        "id": "33",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_RR"
+        ]
+      },
+      {
+        "id": "49",
+        "esi": 4,
+        "level": "ELEVATED",
+        "rules": [
+          "E_RR"
+        ]
+      },
+      {
+        "id": "95",
+        "esi": 4,
+        "level": "CRITICAL",
+        "rules": [
+          "C_AVPU",
+          "E_CC_stroke"
+        ]
+      }
+    ]
+  }
+}

@@ -99,3 +99,18 @@ describe("invariants (seeded fuzz)", () => {
     }
   });
 });
+
+describe("v2.1 observations and negation", () => {
+  const base = { ageYears: 50, vitals: { hr: 80, rr: 16, spo2: 98, sbp: 120, dbp: 80, avpu: "A" as const } };
+  it("paramedic observations raise the level", () => {
+    expect(assess({ ...base, complaint: "skin is cool and diaphoretic" }).level).toBe("ELEVATED");
+    expect(assess({ ...base, complaint: "lips are blue" }).level).toBe("CRITICAL");
+    expect(assess({ ...base, complaint: "عرقان وشاحب" }).level).toBe("ELEVATED");
+    expect(assess({ ...base, complaint: "fell and hit his head, takes warfarin" }).level).toBe("ELEVATED");
+  });
+  it("negated phrases do not count", () => {
+    expect(assess({ ...base, complaint: "leg pain, denies chest pain or shortness of breath" }).level).toBe("ROUTINE");
+    expect(assess({ ...base, complaint: "مفيش ضيق تنفس" }).level).toBe("ROUTINE");
+    expect(assess({ ...base, complaint: "food poisoning, vomiting" }).level).toBe("ROUTINE");
+  });
+});

@@ -1,13 +1,16 @@
 import type { Assessment, AssessOptions, CaseInput, Level, Reason, Vitals } from "./types";
 
 /**
- * RELAY rules, version 2.0.0.
+ * RELAY rules, version 2.1.0. (2.0.0 is kept unchanged in rules_v2_0.ts.)
+ * 2.1 adds what the paramedic SEES (skin, breathing effort, mental state, high-risk mechanisms) and ignores negated
+ * phrases ("denies chest pain"). It was written using ESI handbook chapter 9 (practice cases) and frozen before chapter 10
+ * (competency cases) was opened.
  *
  * These thresholds were fixed BEFORE the MIMIC-IV-ED Demo evaluation data was opened and were not tuned on it.
  * Sources for the thresholds are listed in docs/RULES.md. They are a screening aid, not the ESI algorithm:
  * ESI needs life-saving-intervention and resource-count judgement that vitals alone cannot supply.
  */
-export const RULES_VERSION = "2.0.0";
+export const RULES_VERSION = "2.1.0";
 
 // Physiologically plausible adult ranges. Anything outside is treated as a measurement error, i.e. MISSING.
 export const PLAUSIBLE = {
@@ -29,11 +32,41 @@ export const HIGH_RISK_COMPLAINTS: { id: string; re: RegExp; label: string }[] =
   { id: "stroke", re: /stroke|facial\s*droop|slurred\s*speech|hemipar|\bcva\b|جلطة\s*(في\s*)?(المخ|الدماغ)|التواء\s*الفم/i, label: "stroke symptoms" },
   { id: "seizure", re: /seizure|convuls|تشنج|نوبة\s*صرع/i, label: "seizure" },
   { id: "syncope", re: /syncope|collapse|faint|إغماء|اغماء|وقع\s*مغشي/i, label: "syncope / collapse" },
-  { id: "overdose", re: /overdose|ingestion|poison|تسمم|جرعة\s*زائدة/i, label: "overdose / poisoning" },
+  { id: "overdose", re: /overdose|ingestion|(?<!food\s)poison|تسمم(?!\s*غذائي)|جرعة\s*زائدة/i, label: "overdose / poisoning" },
   { id: "bleeding", re: /hematemesis|melena|gi\s*bleed|hemorrhag|haemorrhag|massive\s*bleed|نزيف|قيء\s*دموي/i, label: "major bleeding" },
   { id: "anaphylaxis", re: /anaphyla|allergic\s*reaction|حساسية\s*شديدة/i, label: "anaphylaxis" },
-  { id: "major_trauma", re: /gunshot|\bgsw\b|\bstab(bed|bing|wound)?\b|\bmvc\b|\bmva\b|\brta\b|crash|fall\s*from\s*height|حادث\s*(سيارة|طريق)|طلق\s*ناري|طعن/i, label: "major trauma" },
+  { id: "major_trauma", re: /gunshot|\bgsw\b|\b(?:been|was|got)\s+shot\b|high[-\s]speed|ejected|roll\s*over|rollover|\bstab(bed|bing|wound)?\b|\bmvc\b|\bmva\b|\brta\b|crash|fall\s*from\s*height|حادث\s*(سيارة|طريق)|طلق\s*ناري|طعن/i, label: "major trauma" },
 ];
+
+/** v2.1: what the paramedic observes. CRITICAL = immediate life-saving intervention pattern (ESI 1). ELEVATED = ESI level 2 style. */
+export const OBSERVATIONS: { id: string; re: RegExp; label: string; level: "CRITICAL" | "ELEVATED" }[] = [
+  { id: "airway_support", re: /intubat|\bapne|not breathing|agonal|بطل\s*يتنفس|مبيتنفسش|مركب\s*أنبوب/i, label: "needs airway or breathing support", level: "CRITICAL" },
+  { id: "arrest_cpr", re: /pulseless|no pulse|cardiac arrest|\bcpr\b|defibrillated|external(?:ly)? pacing|being paced|\bpacing\b|إنعاش\s*قلبي|صدمة\s*كهربائية/i, label: "arrest, CPR, defibrillation or pacing", level: "CRITICAL" },
+  { id: "cyanosis", re: /cyano|blue lips|lips are blue|ازرقاق|شفايفه\s*زرقا|مزرق/i, label: "cyanosis", level: "CRITICAL" },
+  { id: "severe_resp_distress", re: /severe respiratory distress|gasping|بيشهق|بيصارع\s*عشان\s*يتنفس/i, label: "severe respiratory distress", level: "CRITICAL" },
+  { id: "work_of_breathing", re: /work(?:ing)?\s+hard\s+(?:at|to)\s+breath|increased work of breathing|retraction|accessory muscle|nasal flaring|مجهود\s*(?:في\s*)?التنفس|بيتنفس\s*بصعوبة/i, label: "increased work of breathing", level: "ELEVATED" },
+  { id: "shock_skin", re: /diaphore|clammy|cool skin|skin is cool|cold skin|mottl|sweat(?:y|ing profusely)|\bpale\b|pallor|عرقان|عرق\s*بارد|شاحب|بارد\s*ومعرق|جلده\s*بارد/i, label: "pale, cool or sweaty skin", level: "ELEVATED" },
+  { id: "mental_status", re: /letharg|disorient|not acting right|confus|drowsy|obtund|خامل|مش\s*مركز|مش\s*عارف\s*هو\s*فين|نعسان\s*على\s*طول/i, label: "lethargic, confused or disoriented", level: "ELEVATED" },
+  { id: "anticoag_head", re: /(?:warfarin|coumadin|anticoagul|blood thinner|eliquis|apixaban|rivaroxaban|سيولة|مسيل).{0,160}(?:head|fall|fell|bleed|راس|وقع|نزيف)|(?:head|fall|fell|راس|وقع).{0,160}(?:warfarin|coumadin|anticoagul|blood thinner|سيولة|مسيل)/i, label: "anticoagulant with head injury, fall or bleeding", level: "ELEVATED" },
+  { id: "self_harm", re: /self[-\s]inflicted|suicid|wants to (?:die|kill)|انتحار|عايز\s*يموت|أذى\s*نفسه/i, label: "self-harm or suicidal", level: "ELEVATED" },
+  { id: "violent", re: /threatening to kill|homicid|violent|combative|عنيف|بيهدد/i, label: "danger to self or others", level: "ELEVATED" },
+  { id: "airway_threat", re: /stridor|drool|muffled voice|hot potato|voice (?:is )?different|can(?:not|'t| barely) swallow|throat (?:is |started to |start to )?clos|swelling (?:on|in) (?:one side of )?(?:the|my|his|her) throat|صوته\s*اتغير|مش\s*قادر\s*يبلع|زوره\s*بيقفل/i, label: "airway threat", level: "ELEVATED" },
+  { id: "icd_shock", re: /(?:internal|implanted)\s+defibrillator|\bICD\b.{0,30}(?:fired|shock)|defibrillator gave/i, label: "implanted defibrillator fired", level: "ELEVATED" },
+  { id: "limb_threat", re: /(?:circulation|sensation)[^.]{0,40}(?:are |is )?decreased|decreased (?:circulation|sensation|pulse)|no (?:distal|pedal|radial) pulse|cold (?:hand|foot|limb)|نبض\s*الطرف\s*ضعيف/i, label: "threatened limb circulation", level: "ELEVATED" },
+];
+
+/** True when the match is preceded in the same clause by a negation ("denies chest pain", "no dyspnea", "مفيش ضيق تنفس"). */
+export function isNegated(text: string, index: number): boolean {
+  const before = text.slice(Math.max(0, index - 60), index);
+  const clause = before.split(/[.;!?،؛\n]|\bbut\b|\bbut\s/i).pop() ?? "";
+  return /\b(?:no|denies|denied|denying|without|negative for|not|usually|at baseline|chronically)\b|مفيش|ما\s*عندوش|معندوش|لا\s*يوجد|بدون|نافي/i.test(clause);
+}
+
+const findPositive = (re: RegExp, text: string): boolean => {
+  const g = new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g");
+  for (const m of text.matchAll(g)) if (!isNegated(text, m.index!)) return true;
+  return false;
+};
 
 const inRange = (v: number | undefined, [lo, hi]: readonly [number, number]) =>
   typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
@@ -66,7 +99,12 @@ export function cleanVitals(v: Vitals): { clean: Vitals; discarded: string[] } {
 
 export function matchComplaint(text?: string): { id: string; label: string }[] {
   if (!text) return [];
-  return HIGH_RISK_COMPLAINTS.filter((c) => c.re.test(text)).map((c) => ({ id: c.id, label: c.label }));
+  return HIGH_RISK_COMPLAINTS.filter((c) => findPositive(c.re, text)).map((c) => ({ id: c.id, label: c.label }));
+}
+
+export function matchObservations(text?: string): { id: string; label: string; level: "CRITICAL" | "ELEVATED" }[] {
+  if (!text) return [];
+  return OBSERVATIONS.filter((o) => findPositive(o.re, text)).map(({ id, label, level }) => ({ id, label, level }));
 }
 
 export function assess(input: CaseInput, opts: AssessOptions = {}): Assessment {
@@ -116,6 +154,7 @@ export function assess(input: CaseInput, opts: AssessOptions = {}): Assessment {
   if (v.gcs !== undefined && v.gcs >= 9 && v.gcs <= 13) add("E_GCS", "ELEVATED", `GCS ${v.gcs} (9-13)`);
   if (v.tempC !== undefined && (v.tempC >= 39.5 || v.tempC <= 35)) add("E_TEMP", "ELEVATED", `Temp ${v.tempC} C (>=39.5 or <=35)`);
   for (const c of matchComplaint(input.complaint)) add(`E_CC_${c.id}`, "ELEVATED", `High-risk complaint: ${c.label}`);
+  for (const o of matchObservations(input.complaint)) add(`${o.level === "CRITICAL" ? "C" : "E"}_OBS_${o.id}`, o.level, `Observed: ${o.label}`);
 
   // ---- Missing-data accounting. Unknown is never treated as normal. ----
   const missing: string[] = [];

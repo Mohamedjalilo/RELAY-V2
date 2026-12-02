@@ -1,7 +1,7 @@
 {
   "meta": {
     "project": "RELAY v2",
-    "rulesVersion": "2.0.0",
+    "rulesVersion": "2.1.0",
     "seed": 20261204,
     "synthetic": false,
     "dataset": "MIMIC-IV-ED Demo v2.2, triage.csv",
@@ -35,8 +35,53 @@
   "methods": [
     {
       "id": "relay_critical_plus_elevated",
-      "label": "Relay (CRITICAL or ELEVATED = flag)",
+      "label": "Relay v2.1 (CRITICAL or ELEVATED = flag)",
       "describe": "Sensitive operating point. ROUTINE = negative. INSUFFICIENT_DATA = abstain (human review).",
+      "postHoc": false,
+      "n": 207,
+      "nPos": 115,
+      "nNeg": 92,
+      "tp": 80,
+      "fn": 29,
+      "abstainedPositives": 6,
+      "fp": 37,
+      "tn": 54,
+      "abstainedNegatives": 1,
+      "sensitivityStrict": {
+        "p": 0.6956521739130435,
+        "lo": 0.606359858352604,
+        "hi": 0.7722958769741388
+      },
+      "criticalUnderTriage": {
+        "p": 0.25217391304347825,
+        "lo": 0.1816993616535373,
+        "hi": 0.33867004026592196
+      },
+      "overTriage": {
+        "p": 0.40217391304347827,
+        "lo": 0.30784958724049183,
+        "hi": 0.5043402499124066
+      },
+      "abstention": {
+        "p": 0.033816425120772944,
+        "lo": 0.016475432849968545,
+        "hi": 0.06814482625827811
+      },
+      "ppv": {
+        "p": 0.6837606837606838,
+        "lo": 0.5948048290399641,
+        "hi": 0.7610333112645105
+      },
+      "flagged": {
+        "p": 0.5652173913043478,
+        "lo": 0.4971050754700762,
+        "hi": 0.6309532302505317
+      }
+    },
+    {
+      "id": "relay_v2_0_sensitive",
+      "label": "Relay v2.0 (CRITICAL or ELEVATED), frozen first version",
+      "describe": "Rules v2.0.0 as first evaluated, kept for comparison.",
       "postHoc": false,
       "n": 207,
       "nPos": 115,
@@ -86,21 +131,21 @@
       "n": 207,
       "nPos": 115,
       "nNeg": 92,
-      "tp": 16,
-      "fn": 93,
+      "tp": 18,
+      "fn": 91,
       "abstainedPositives": 6,
       "fp": 0,
       "tn": 91,
       "abstainedNegatives": 1,
       "sensitivityStrict": {
-        "p": 0.1391304347826087,
-        "lo": 0.08748931399323864,
-        "hi": 0.21410121862632478
+        "p": 0.1565217391304348,
+        "lo": 0.10136128934816126,
+        "hi": 0.23388753085600156
       },
       "criticalUnderTriage": {
-        "p": 0.808695652173913,
-        "lo": 0.7273005519406156,
-        "hi": 0.870134052686023
+        "p": 0.7913043478260869,
+        "lo": 0.7082217094264598,
+        "hi": 0.8555546076155796
       },
       "overTriage": {
         "p": 0,
@@ -114,13 +159,13 @@
       },
       "ppv": {
         "p": 1,
-        "lo": 0.8063923170025951,
+        "lo": 0.8241207740667156,
         "hi": 1
       },
       "flagged": {
-        "p": 0.07729468599033816,
-        "lo": 0.048135091467698454,
-        "hi": 0.12185737145428685
+        "p": 0.08695652173913043,
+        "lo": 0.0557111091175122,
+        "hi": 0.13325295465197057
       }
     },
     {
@@ -396,16 +441,16 @@
   ],
   "confusionNurseEsiByRelayLevel": {
     "ESI 1": {
-      "CRITICAL": 8,
-      "ELEVATED": 6,
+      "CRITICAL": 10,
+      "ELEVATED": 4,
       "ROUTINE": 0,
       "INSUFFICIENT_DATA": 4,
       "OUT_OF_SCOPE": 0
     },
     "ESI 2": {
       "CRITICAL": 8,
-      "ELEVATED": 57,
-      "ROUTINE": 30,
+      "ELEVATED": 58,
+      "ROUTINE": 29,
       "INSUFFICIENT_DATA": 2,
       "OUT_OF_SCOPE": 0
     },
@@ -458,7 +503,7 @@
       "relayRefusedOrAlarmed": 788,
       "news2AlarmedToNegative": 22,
       "siAlarmedToNegative": 36,
-      "alarmedTrials": 452
+      "alarmedTrials": 456
     },
     "garbage": {
       "trials": 788,
@@ -466,7 +511,7 @@
       "relayRefusedOrAlarmed": 788,
       "news2AlarmedToNegative": 1,
       "siAlarmedToNegative": 28,
-      "alarmedTrials": 452
+      "alarmedTrials": 456
     }
   },
   "failures": {
@@ -811,9 +856,9 @@
       },
       "relaySensitive": {
         "sensitivityForAdmission": {
-          "p": 0.625,
-          "lo": 0.5436465764931646,
-          "hi": 0.6998575141212611
+          "p": 0.6319444444444444,
+          "lo": 0.5507002049542282,
+          "hi": 0.7063318906943323
         },
         "homeFlagged": {
           "p": 0.43103448275862066,
@@ -856,9 +901,9 @@
       },
       "relaySensitive": {
         "sensitivityForAdmission": {
-          "p": 0.6483516483516484,
-          "lo": 0.5460584080526065,
-          "hi": 0.7386272169733996
+          "p": 0.6593406593406593,
+          "lo": 0.5572871419941811,
+          "hi": 0.7484863071078253
         },
         "homeFlagged": {
           "p": 0.38461538461538464,
@@ -913,12 +958,12 @@
     },
     "agreement": {
       "bothFlag": {
-        "n": 79,
-        "admitted": 67
+        "n": 80,
+        "admitted": 68
       },
       "nurseOnly": {
-        "n": 36,
-        "admitted": 28
+        "n": 35,
+        "admitted": 27
       },
       "relayOnly": {
         "n": 36,
