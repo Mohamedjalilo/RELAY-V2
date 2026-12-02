@@ -55,7 +55,7 @@ HR 20-300, RR 4-80, SpO2 50-100, SBP 40-300, DBP 15-200 and below SBP, Temp 25-4
 
 ## Extractor freeze
 
-`src/engine/extract.ts` and `src/engine/numberwords.ts` were frozen at commit `c230e00`, before the clinician-written handover test set (`data/handover_test.txt`) existed. `git diff c230e00 HEAD -- src/engine/extract.ts src/engine/numberwords.ts` shows any later change.
+`src/engine/extract.ts` and `src/engine/numberwords.ts` were frozen at commit `c230e00` and re-frozen at `212a84c` (BP range check), before the clinician-written handover test set (`data/handover_test.txt`) existed. `git diff c230e00 HEAD -- src/engine/extract.ts src/engine/numberwords.ts` shows any later change.
 
 ## Rules v2.1
 
@@ -67,4 +67,4 @@ Safety fix from an external review, made after chapter 10 was opened: a negation
 
 ## Extractor change
 
-Also after review: blood-pressure extraction now requires SBP 40-300 and DBP 15-200 (so a date like 12/04 is not read as BP). This changes the extractor freeze: the handover test set must be written after the commit that contains this line.
+Also after review: blood-pressure extraction now requires SBP 40-300 and DBP 15-200 (so a date like 12/04 is not read as BP). New extractor freeze: commit `212a84c`. The handover test set is written after it.
