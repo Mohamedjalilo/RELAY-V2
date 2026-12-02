@@ -1,5 +1,5 @@
 # Relay handover test set v2 (25 cases)
-# STATUS: drafted with AI assistance; clinician review by the author is NOT yet recorded. Change this line only after the review.
+# STATUS: drafted with AI assistance, then reviewed by the author (an ED intern) on 2026-12-02; expected values confirmed as written.
 # Revision note: v1 (commit c5a512a) had a rules-only dry run that the author saw. v2 replaces three cases (14, 18, 19) to cover
 #   more kinds of hard speech (run-on text, GCS components, Arabic decimal mark). Cases were changed for coverage, not to suit either method.
 #   No AI result existed when v2 was written.
