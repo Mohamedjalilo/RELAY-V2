@@ -7,20 +7,26 @@
 // Preferred models first. Google retires model names over time, so if all of these fail with 404 the proxy asks the API
 // which models this key can use and picks a "flash" model that supports generateContent.
 const MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
-let discovered: string | null = null;
+let discovered: string | null = null; // last model that worked
+let discoveredList: string[] | null = null;
 
-async function discoverModel(key: string): Promise<string | null> {
-  if (discovered) return discovered;
+/** Flash models this key can call, stable versions before preview/experimental ones (preview models often have no free quota). */
+async function discoverModels(key: string): Promise<string[]> {
+  if (discoveredList) return discoveredList;
   try {
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": key } });
-    if (!r.ok) return null;
+    if (!r.ok) return [];
     const j: any = await r.json();
-    const ok = (j.models ?? []).filter((m: any) => (m.supportedGenerationMethods ?? []).includes("generateContent") && /flash/i.test(m.name) && !/image|tts|live|embedding|thinking/i.test(m.name));
-    ok.sort((a: any, b: any) => String(b.name).localeCompare(String(a.name)));
-    discovered = ok[0]?.name?.replace(/^models\//, "") ?? null;
-    return discovered;
-  } catch { return null; }
+    const names: string[] = (j.models ?? [])
+      .filter((m: any) => (m.supportedGenerationMethods ?? []).includes("generateContent") && /flash/i.test(m.name) && !/image|tts|live|embedding|thinking|audio-dialog/i.test(m.name))
+      .map((m: any) => String(m.name).replace(/^models\//, ""));
+    const rank = (n: string) => (/preview|exp/i.test(n) ? 1 : 0);
+    names.sort((x, y) => rank(x) - rank(y) || y.localeCompare(x));
+    discoveredList = names.slice(0, 10);
+    return discoveredList;
+  } catch { return []; }
 }
+
 const MAX_B64_CHARS = 1_600_000; // about 1.2 MB of audio, roughly 60 s of compressed speech
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 12;
@@ -29,8 +35,12 @@ const hits = new Map<string, number[]>(); // best-effort limiter: resets when th
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
-export function GET() {
-  return json({ ok: true, service: "relay-transcribe", configured: Boolean(process.env.GEMINI_API_KEY) });
+export async function GET(request?: Request) {
+  const key = process.env.GEMINI_API_KEY;
+  const base = { ok: true, service: "relay-transcribe", configured: Boolean(key) };
+  // ?models=1 lists the flash model names this key can use (names only), for troubleshooting.
+  if (key && request && new URL(request.url).searchParams.get("models") === "1") return json({ ...base, models: await discoverModels(key), lastWorking: discovered });
+  return json(base);
 }
 
 export async function POST(request: Request) {
@@ -61,10 +71,11 @@ export async function POST(request: Request) {
 
   let lastError = "Transcription failed.";
   const tried = new Set<string>();
-  const candidates = discovered ? [discovered, ...MODELS] : [...MODELS];
-  for (let i = 0; i < candidates.length + 1; i++) {
-    let model = candidates[i];
-    if (model === undefined) { const d = await discoverModel(key); if (!d || tried.has(d)) break; model = d; }
+  const queue = [...(discovered ? [discovered] : []), ...MODELS];
+  let expanded = false;
+  while (queue.length || !expanded) {
+    if (!queue.length) { expanded = true; queue.push(...(await discoverModels(key))); continue; }
+    const model = queue.shift()!;
     if (tried.has(model)) continue;
     tried.add(model);
     try {
