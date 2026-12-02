@@ -80,6 +80,9 @@ Full numbers, the nurse-ESI by Relay-level table and the failure cases: the **Ev
 
 ### What the evaluation cannot tell you
 
+In MIMIC, Relay saw only triage vitals and a short nurse-written chief complaint. It did not get what a paramedic would also report: skin colour, sweating, work of breathing, how the patient looks. In real use these go into the transcript and notes. The evaluation may therefore understate what Relay would see in practice; it cannot tell us by how much.
+
+
 207 labelled stays from 100 patients is small and the intervals are wide, and the sample is mostly ESI 1-3. Vitals are ED triage values, not ambulance values. The reference is a nurse's
 judgement. Adults only. One US hospital. No consciousness field in the dataset. Relay does not predict ESI levels and must not
 be read as an ESI calculator.

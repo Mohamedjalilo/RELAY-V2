@@ -171,6 +171,7 @@ export function EvalPanel() {
           <li>{m.rowsEvaluated} stays: intervals are wide, differences between methods are not proven.</li>
           <li>ED triage vitals, not ambulance vitals. Adults only. One US hospital. Reference is a nurse's judgement.</li>
           <li>Relay does not predict ESI levels. No consciousness field in this dataset.</li>
+          <li>Relay got only vitals and a short nurse-written complaint, not the paramedic's observations (skin colour, sweating, work of breathing). The results may understate Relay in real use.</li>
         </ul>
         <p className="mt-2 text-xs text-slate-500">Dataset SHA-256 <span className="font-mono">{m.datasetSha256.slice(0, 16)}…</span> · rules v{m.rulesVersion} · seed {m.seed}</p>
       </details>
