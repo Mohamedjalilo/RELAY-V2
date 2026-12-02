@@ -4,7 +4,27 @@
 
 Research prototype for the *AI for Medicine* student hackathon. Not a medical device. Not clinical advice.
 
-Live demo: https://mohamedjalilo.github.io/RELAY-V2/ (no install, no API key, no sign-in; published from this repository with GitHub Pages).
+Live demo: https://mohamedjalilo.github.io/RELAY-V2/ (no install, no API key; demo paramedic sign-in is prefilled: EMS001 / 2580; published from this repository with GitHub Pages).
+
+## For reviewers: where to look
+
+| What | File |
+|---|---|
+| Triage rules v2.1 (what raises or blocks a call) | `src/engine/rules.ts` |
+| Frozen first version for comparison | `src/engine/rules_v2_0.ts` |
+| Transcript to form fields (no language model) | `src/engine/extract.ts`, `src/engine/numberwords.ts` |
+| ID / phone scrubbing | `src/engine/redact.ts` |
+| IMIST-AMBO handover card | `src/engine/handoff.ts` |
+| Baselines (NEWS2, Shock Index) | `src/engine/baselines.ts` |
+| MIMIC evaluation | `src/eval/evaluate.ts` → `public/evaluation_results.json` |
+| ESI handbook evaluation | `src/eval/evaluate_esi.ts`, `src/eval/esiHandbook.ts` → `public/esi_ch9_results.json`, `public/esi_ch10_results.json` |
+| Optional Gemini speech-to-text proxy | `api/transcribe.ts` |
+| Screens | `src/ui/Ems.tsx` (ambulance), `src/ui/Ed.tsx` (hospital), `src/ui/Eval.tsx` |
+| Tests (51) | `tests/` |
+| Threshold sources and freeze commits | `docs/RULES.md` |
+| Data source and license | `data/README.md` |
+
+Quick check: `npm ci && npm test && npm run eval` reproduces the MIMIC results file byte for byte except the Node version field.
 
 ## The problem
 
