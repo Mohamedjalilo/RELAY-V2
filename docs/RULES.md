@@ -55,3 +55,7 @@ HR 20-300, RR 4-80, SpO2 50-100, SBP 40-300, DBP 15-200 and below SBP, Temp 25-4
 ## Extractor freeze
 
 `src/engine/extract.ts` and `src/engine/numberwords.ts` were frozen at commit `c230e00`, before the clinician-written handover test set (`data/handover_test.txt`) existed. `git diff c230e00 HEAD -- src/engine/extract.ts src/engine/numberwords.ts` shows any later change.
+
+## Rules v2.1
+
+v2.1 (`src/engine/rules.ts`, `OBSERVATIONS` and `isNegated`) adds paramedic observations and negation handling. Developed on ESI handbook chapter 9, frozen at commit `707c3cf` before chapter 10 was opened. v2.0 is kept unchanged in `src/engine/rules_v2_0.ts`.

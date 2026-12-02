@@ -13,6 +13,11 @@ export function EvalPanel() {
   const [state, setState] = useState<"loading" | "missing" | "ok">("loading");
   const [open, setOpen] = useState<string | null>(null);
 
+  const [esi, setEsi] = useState<{ ch9?: any; ch10?: any }>({});
+  useEffect(() => {
+    Promise.all(["esi_ch9_results.json", "esi_ch10_results.json"].map((f) => fetch(`${import.meta.env.BASE_URL}${f}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)))
+      .then(([ch9, ch10]) => setEsi({ ch9, ch10 }));
+  }, []);
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}evaluation_results.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
@@ -64,6 +69,22 @@ export function EvalPanel() {
         </div>
         <p className="mt-3 text-xs text-slate-500">Shown for the sensitive operating point (CRITICAL or ELEVATED = flag). NEWS2 ≥ 5 baseline: sensitivity {pct(news.sensitivityStrict)}, over-triage {pct(news.overTriage)}.</p>
       </div>
+
+      {esi.ch10 && (
+        <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-5">
+          <h2 className="text-lg font-bold">ESI handbook cases (with paramedic-style observations)</h2>
+          <p className="mt-1 text-sm text-slate-700">MIMIC has no observations such as skin colour or work of breathing. The ESI v4 handbook cases do. Rules v2.1 added observations while looking at chapter 9 (practice cases), were frozen, and only then was chapter 10 (competency cases) opened as a held-out test. Positive = handbook answer ESI 1 or 2. Children are out of scope.</p>
+          <table className="mt-3 w-full text-sm">
+            <thead className="text-left text-xs text-slate-500"><tr><th className="px-2 py-1">Set</th><th className="px-2 py-1">Rules</th><th className="px-2 py-1 text-right">Sensitivity (strict)</th><th className="px-2 py-1 text-right">Confident misses</th><th className="px-2 py-1 text-right">ESI 3-5 flagged</th><th className="px-2 py-1 text-right">Abstained</th></tr></thead>
+            <tbody>
+              {([["ch9", "Chapter 9 (development)"], ["ch10", "Chapter 10 (held-out test)"]] as const).flatMap(([k, l]) => esi[k] ? ([["v2_0", "v2.0"], ["current", "v2.1"]] as const).map(([v, vl]) => (
+                <tr key={k + v} className={`border-t border-slate-100 ${k === "ch10" && v === "current" ? "bg-sky-50 font-semibold" : ""}`}><td className="px-2 py-1.5">{l} · n={esi[k][v].nPositive + esi[k][v].nNegative}</td><td className="px-2 py-1.5">{vl}</td><Cell c={esi[k][v].sensitivityStrict} /><Cell c={esi[k][v].confidentMisses} /><Cell c={esi[k][v].overTriage} /><Cell c={esi[k][v].abstained} /></tr>
+              )) : [])}
+            </tbody>
+          </table>
+          <p className="mt-2 text-xs text-slate-500">Chapter 9 numbers are optimistic because the rules were written on them; the drop from chapter 9 to chapter 10 shows that. Chapter 10 has only {esi.ch10.current.nPositive} ESI 1-2 adult cases, so intervals are very wide. Handbook text is not redistributed; see README to reproduce.</p>
+        </div>
+      )}
 
       <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-5">
         <h2 className="text-lg font-bold">Comparison</h2>

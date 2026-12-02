@@ -1,0 +1,218 @@
+{
+  "meta": {
+    "source": "ESI v4 Implementation Handbook (AHRQ 2012), chapter 10, PDF pages 91-97. Case text is not redistributed.",
+    "role": "held-out test set (opened only after rules v2.1 were frozen)",
+    "currentRulesVersion": "2.1.0",
+    "positive": "handbook answer ESI 1 or 2",
+    "adapterNotes": "See src/eval/esiHandbook.ts. Under-18 cases are out of scope. 'Vital signs within normal limits' is converted to typical normal values.",
+    "normalVitalsAssumed": 15
+  },
+  "v2_0": {
+    "nCases": 50,
+    "nOutOfScope": 11,
+    "nPositive": 17,
+    "nNegative": 22,
+    "sensitivityStrict": {
+      "p": 0.6470588235294118,
+      "lo": 0.4130036331490377,
+      "hi": 0.8269027970331224
+    },
+    "confidentMisses": {
+      "p": 0.17647058823529413,
+      "lo": 0.06191126589146398,
+      "hi": 0.4102945877077837
+    },
+    "overTriage": {
+      "p": 0.22727272727272727,
+      "lo": 0.10123039921206697,
+      "hi": 0.4343995334816487
+    },
+    "abstained": {
+      "p": 0.10256410256410256,
+      "lo": 0.04061331316428736,
+      "hi": 0.2357885459345357
+    },
+    "esi1Critical": {
+      "p": 1,
+      "lo": 0.5655175313406071,
+      "hi": 1
+    },
+    "misses": [
+      {
+        "id": "A4",
+        "esi": 2,
+        "level": "ROUTINE"
+      },
+      {
+        "id": "A6",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "B2",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "B9",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "B14",
+        "esi": 2,
+        "level": "ROUTINE"
+      },
+      {
+        "id": "B17",
+        "esi": 2,
+        "level": "ROUTINE"
+      }
+    ],
+    "falseAlarms": [
+      {
+        "id": "A1",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_HR",
+          "E_RR"
+        ]
+      },
+      {
+        "id": "A21",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_RR",
+          "E_CC_dyspnea"
+        ]
+      },
+      {
+        "id": "B6",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_RR"
+        ]
+      },
+      {
+        "id": "B16",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_CC_stroke"
+        ]
+      },
+      {
+        "id": "B21",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_HR"
+        ]
+      }
+    ]
+  },
+  "current": {
+    "nCases": 50,
+    "nOutOfScope": 11,
+    "nPositive": 17,
+    "nNegative": 22,
+    "sensitivityStrict": {
+      "p": 0.7058823529411765,
+      "lo": 0.46866889751771845,
+      "hi": 0.8672001047373057
+    },
+    "confidentMisses": {
+      "p": 0.11764705882352941,
+      "lo": 0.032879773465990136,
+      "hi": 0.3433635080603935
+    },
+    "overTriage": {
+      "p": 0.22727272727272727,
+      "lo": 0.10123039921206697,
+      "hi": 0.4343995334816487
+    },
+    "abstained": {
+      "p": 0.10256410256410256,
+      "lo": 0.04061331316428736,
+      "hi": 0.2357885459345357
+    },
+    "esi1Critical": {
+      "p": 1,
+      "lo": 0.5655175313406071,
+      "hi": 1
+    },
+    "misses": [
+      {
+        "id": "A4",
+        "esi": 2,
+        "level": "ROUTINE"
+      },
+      {
+        "id": "A6",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "B2",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "B9",
+        "esi": 2,
+        "level": "INSUFFICIENT_DATA"
+      },
+      {
+        "id": "B14",
+        "esi": 2,
+        "level": "ROUTINE"
+      }
+    ],
+    "falseAlarms": [
+      {
+        "id": "A1",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_HR",
+          "E_RR"
+        ]
+      },
+      {
+        "id": "A21",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_RR"
+        ]
+      },
+      {
+        "id": "B6",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_RR"
+        ]
+      },
+      {
+        "id": "B16",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_CC_stroke"
+        ]
+      },
+      {
+        "id": "B21",
+        "esi": 3,
+        "level": "ELEVATED",
+        "rules": [
+          "E_HR"
+        ]
+      }
+    ]
+  }
+}

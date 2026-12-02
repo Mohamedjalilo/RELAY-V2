@@ -87,6 +87,21 @@ In MIMIC, Relay saw only triage vitals and a short nurse-written chief complaint
 judgement. Adults only. One US hospital. No consciousness field in the dataset. Relay does not predict ESI levels and must not
 be read as an ESI calculator.
 
+## ESI handbook cases: rules v2.1 with paramedic observations
+
+MIMIC has vitals and a short complaint only. What a paramedic also reports (skin colour, sweating, work of breathing, mental state, anticoagulants after a fall, airway threat) is in the narrative cases of the **ESI v4 Implementation Handbook** (AHRQ 2012). Rules **v2.1** add these observations and ignore negated phrases ("denies chest pain"). They were written while looking at **chapter 9** (practice cases, development) and frozen at commit `707c3cf`; only then was **chapter 10** (competency cases, held-out) opened.
+
+| Set and rules | ESI 1-2 + ESI 3-5 (adults) | Sensitivity (strict) | Confident misses | ESI 3-5 flagged | Abstained |
+|---|---|---|---|---|---|
+| Ch. 9 (development), v2.0 | 32+45 | 62.5% (45-77) | 9.4% (3-24) | 15.6% (8-29) | 35.1% (25-46) |
+| Ch. 9 (development), v2.1 | 32+45 | 84.4% (68-93) | 6.2% (2-20) | 13.3% (6-26) | 28.6% (20-39) |
+| **Ch. 10 (held-out), v2.0** | 17+22 | 64.7% (41-83) | 17.6% (6-41) | 22.7% (10-43) | 10.3% (4-24) |
+| **Ch. 10 (held-out), v2.1** | 17+22 | 70.6% (47-87) | 11.8% (3-34) | 22.7% (10-43) | 10.3% (4-24) |
+
+95% Wilson intervals. Under-18 cases are out of scope. Chapter 9 is optimistic because the rules were written on it; the held-out chapter 10 result is the honest one, and with 17 ESI 1-2 adult cases it is very uncertain. The chapter 10 parser had a bug on the first run (Set A texts paired with Set B answers); it was fixed and rerun, and the rules were not changed. On MIMIC (no observations available) v2.1 = 69.6% vs v2.0 = 68.7%.
+
+Reproduce: download the free handbook PDF (AHRQ Publication No. 12-0014, e.g. from govinfo.gov), install poppler (`pdftotext`), then `npx tsx src/eval/evaluate_esi.ts --pdf handbook.pdf --chapter 10`. The handbook text is not redistributed here.
+
 ## Handover completeness (the core claim)
 
 `npm run eval:handover` reads `data/handover_test.txt`: handovers written by the author (an ED intern) in English and Egyptian Arabic, with the values actually said. It reports how many stated fields reach the card correctly, how many are wrong or missed, and how many values were **invented** for things never said. The extractor was frozen before the set was written (see `docs/RULES.md`). Format: `data/handover_test.TEMPLATE.txt`.
@@ -122,7 +137,7 @@ capture and ECG upload (neither exists today), run a usability study with parame
 ## Attribution
 
 - MIMIC-IV-ED Demo v2.2: Johnson, Bulgarelli, Pollard, Celi, Mark, Horng. PhysioNet. ODbL. Goldberger et al., Circulation 2000.
-- NEWS2: Royal College of Physicians, 2017. ESI: AHRQ Implementation Handbook v4; ENA v5.
+- NEWS2: Royal College of Physicians, 2017. ESI: Gilboy N, Tanabe P, Travers D, Rosenau AM. ESI Version 4 Implementation Handbook, 2012 edition, AHRQ Publication No. 12-0014 (practice and competency cases used for evaluation; not redistributed). ENA v5.
 - IMIST-AMBO: Iedema et al., BMJ Quality & Safety 2012.
 - Speech-to-text (optional, Vercel deployment only): Google Gemini API (gemini-2.5-flash, gemini-2.5-flash-lite).
 - Libraries: React, Vite, Tailwind CSS, Vitest, tsx.

@@ -21,14 +21,14 @@ const text = pdfColumns(pdf, a, b);
 let cases;
 if (chapter === "9") cases = parseCases(text, /Practice Cases Answers/);
 else {
-  // Chapter 10 has Set A and Set B; each set is numbered from 1 and answers follow after Set B.
-  const ia = text.search(/Set A/), ib = text.search(/Set B/), ians = text.search(/\n\s*Answers\s*\n/);
-  const answers = text.slice(ians);
-  const ansA = answers.slice(0, answers.search(/Set B/) > 0 ? answers.search(/Set B/) : undefined);
-  const ansB = answers.search(/Set B/) > 0 ? answers.slice(answers.search(/Set B/)) : "";
+  // Chapter 10: "Set A Competency Cases", "Set B Competency Cases", then "Set A Competency Cases—Answers", "Set B ...—Answers".
+  // (Parser fixed after the first chapter-10 run, which mis-paired Set A texts with Set B answers. Rules were not changed.)
+  const caseA = text.search(/Set A Competency Cases\s*\n/), caseB = text.search(/Set B Competency Cases\s*\n/);
+  const ansA = text.search(/Set A Competency Cases\W*\n?\s*Answers/), ansB = text.search(/Set B Competency Cases\W*\n?\s*Answers/);
+  if ([caseA, caseB, ansA, ansB].some((i) => i < 0) || !(caseA < caseB && caseB < ansA && ansA < ansB)) throw new Error("Chapter 10 layout not recognised");
   cases = [
-    ...parseCases(text.slice(ia, ib) + "\nANSWERS\n" + ansA, /ANSWERS/, "A"),
-    ...parseCases(text.slice(ib, ians) + "\nANSWERS\n" + ansB, /ANSWERS/, "B"),
+    ...parseCases(text.slice(caseA, caseB) + "\nANSWERS\n" + text.slice(ansA, ansB), /ANSWERS/, "A"),
+    ...parseCases(text.slice(caseB, ansA) + "\nANSWERS\n" + text.slice(ansB), /ANSWERS/, "B"),
   ];
 }
 const adapted = cases.map(adapt);
