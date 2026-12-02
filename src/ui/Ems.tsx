@@ -25,7 +25,8 @@ const input = "w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 te
 export function EmsPanel() {
   const [form, setForm] = useState<HandoffForm>(EMPTY_FORM);
   const [sentId, setSentId] = useState<string | null>(null);
-  const [medic, setMedic] = useState<{ code: string; name: string } | null>(null);
+  // Starts signed in as the demo paramedic so the form is visible at once; "Sign out" shows the sign-in screen.
+  const [medic, setMedic] = useState<{ code: string; name: string } | null>(() => signIn("EMS001", "2580"));
   const [code, setCode] = useState("EMS001");
   const [pin, setPin] = useState("2580");
   const [loginErr, setLoginErr] = useState("");

@@ -5,12 +5,14 @@ import type { Assessment, AssessOptions, CaseInput, Level, Reason, Vitals } from
  * 2.1 adds what the paramedic SEES (skin, breathing effort, mental state, high-risk mechanisms) and ignores negated
  * phrases ("denies chest pain"). It was written using ESI handbook chapter 9 (practice cases) and frozen before chapter 10
  * (competency cases) was opened.
+ * 2.1.1 (safety fix found in external review, after chapter 10 was opened): a negation word only applies within its own
+ * comma-separated phrase and the last 30 characters, so "No trauma, chest pain" keeps the chest pain.
  *
  * These thresholds were fixed BEFORE the MIMIC-IV-ED Demo evaluation data was opened and were not tuned on it.
  * Sources for the thresholds are listed in docs/RULES.md. They are a screening aid, not the ESI algorithm:
  * ESI needs life-saving-intervention and resource-count judgement that vitals alone cannot supply.
  */
-export const RULES_VERSION = "2.1.0";
+export const RULES_VERSION = "2.1.1";
 
 // Physiologically plausible adult ranges. Anything outside is treated as a measurement error, i.e. MISSING.
 export const PLAUSIBLE = {
@@ -57,8 +59,9 @@ export const OBSERVATIONS: { id: string; re: RegExp; label: string; level: "CRIT
 
 /** True when the match is preceded in the same clause by a negation ("denies chest pain", "no dyspnea", "مفيش ضيق تنفس"). */
 export function isNegated(text: string, index: number): boolean {
-  const before = text.slice(Math.max(0, index - 60), index);
-  const clause = before.split(/[.;!?،؛\n]|\bbut\b|\bbut\s/i).pop() ?? "";
+  const before = text.slice(Math.max(0, index - 30), index);
+  // the phrase ends at any punctuation (including commas) or "but"/"now"; a negation in an earlier phrase does not carry over
+  const clause = before.split(/[.,;:!?،؛\n]|\bbut\b|\bnow\b|\bthen\b|لكن|دلوقتي|بس\s/i).pop() ?? "";
   return /\b(?:no|denies|denied|denying|without|negative for|not|usually|at baseline|chronically)\b|مفيش|ما\s*عندوش|معندوش|لا\s*يوجد|بدون|نافي/i.test(clause);
 }
 

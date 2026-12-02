@@ -10,7 +10,7 @@ Live demo: https://mohamedjalilo.github.io/RELAY-V2/ (no install, no API key; de
 
 | What | File |
 |---|---|
-| Triage rules v2.1 (what raises or blocks a call) | `src/engine/rules.ts` |
+| Triage rules v2.1.1 (what raises or blocks a call) | `src/engine/rules.ts` |
 | Frozen first version for comparison | `src/engine/rules_v2_0.ts` |
 | Transcript to form fields (no language model) | `src/engine/extract.ts`, `src/engine/numberwords.ts` |
 | ID / phone scrubbing | `src/engine/redact.ts` |
@@ -20,7 +20,7 @@ Live demo: https://mohamedjalilo.github.io/RELAY-V2/ (no install, no API key; de
 | ESI handbook evaluation | `src/eval/evaluate_esi.ts`, `src/eval/esiHandbook.ts` → `public/esi_ch9_results.json`, `public/esi_ch10_results.json` |
 | Optional Gemini speech-to-text proxy | `api/transcribe.ts` |
 | Screens | `src/ui/Ems.tsx` (ambulance), `src/ui/Ed.tsx` (hospital), `src/ui/Eval.tsx` |
-| Tests (51) | `tests/` |
+| Tests (53) | `tests/` |
 | Threshold sources and freeze commits | `docs/RULES.md` |
 | Data source and license | `data/README.md` |
 
@@ -47,7 +47,7 @@ No language model is used in any decision. Rules and sources: [`docs/RULES.md`](
 ```bash
 npm ci
 npm run dev        # app on http://localhost:5173
-npm test           # 39 unit and property tests
+npm test           # 53 unit and property tests
 npm run eval       # reproduces public/evaluation_results.json from data/triage.csv
 npm run build      # static site in dist/
 ```
@@ -67,7 +67,8 @@ Requires Node 22. No environment variables, no API keys.
 
 | Method | Sensitivity for ESI 1-2 (abstain = miss) | Confident misses | ESI 3-5 flagged | Abstained | Share of all stays flagged |
 |---|---|---|---|---|---|
-| **Relay, CRITICAL or ELEVATED** | 68.7% (60-76) | 26.1% (19-35) | 40.2% (31-50) | 3.4% | 56.0% |
+| **Relay v2.1.1, CRITICAL or ELEVATED** | 69.6% (61-77) | 25.2% (18-34) | 40.2% (31-50) | 3.4% | 56.5% |
+| Relay v2.0 (frozen first version) | 68.7% (60-76) | 26.1% (19-35) | 40.2% (31-50) | 3.4% | 56.0% |
 | Relay, CRITICAL only | 13.9% (9-21) | 80.9% (73-87) | 0.0% (0-4) | 3.4% | 7.7% |
 | Relay, vitals only (no complaint) | 46.1% (37-55) | 47.0% (38-56) | 31.5% (23-42) | 4.3% | 39.6% |
 | NEWS2 >= 5 | 10.4% (6-17) | 89.6% | 0.0% | 0% | 5.8% |
@@ -79,9 +80,9 @@ Requires Node 22. No environment variables, no API keys.
 95% Wilson intervals in brackets. "Post hoc" baselines were added after seeing the first results, because NEWS2 >= 5 and Shock Index >= 1.0 flag very few patients and are not a fair comparison for a method that flags many.
 
 **What this means, honestly**
-- Vitals alone find few ESI 1-2 patients here: most of them look stable at the triage desk. Adding chief-complaint matching lifts Relay from 46% to 69%, but it also flags 56% of all patients. A method that flagged a random 56% would catch about 56%.
+- Vitals alone find few ESI 1-2 patients here: most of them look stable at the triage desk. Adding chief-complaint matching lifts Relay from 46% to about 70%, but it also flags 56% of all patients. A method that flagged a random 56% would catch about 56%.
 - Relay's sensitive setting is **not shown to be more accurate** than "any abnormal vital" (72.2%); the difference is inside the intervals. Do not claim better accuracy.
-- Relay called ROUTINE on 30 of the 115 ESI 1-2 stays and abstained on 6. A ROUTINE label must never be read as safe.
+- Relay called ROUTINE on 29 of the 115 ESI 1-2 stays and abstained on 6. A ROUTINE label must never be read as safe.
 - **Where Relay does differ:** it refuses when data is missing instead of guessing. In the stress test (788 trials per perturbation on 197 complete stays, seed 20261204) Relay turned an alarmed case into ROUTINE 0 times when a vital was removed or corrupted, while NEWS2 >= 5 lost its flag 22 times (value removed) and 1 time (garbage), and Shock Index >= 1.0 lost it 36 and 28 times. Zero is by design and unit-tested; the evidence here is that the design works and that simple scores do fail this way.
 
 **Nurse, Relay, and the real outcome.** The nurse's ESI is a judgement, not truth, so we also used what actually happened (`edstays.csv` disposition: admitted or transferred vs sent home; 202 stays, 117 by ambulance):
@@ -89,12 +90,12 @@ Requires Node 22. No environment variables, no API keys.
 | Who flagged | Admitted caught | Sent-home flagged | Ambulance arrivals: admitted caught |
 |---|---|---|---|
 | Nurse (ESI 1-2) | 66% (58-73) | 34% (24-47) | 70% (60-79) |
-| Relay (CRITICAL or ELEVATED) | 62% (54-70) | 43% (31-56) | 65% (55-74) |
+| Relay v2.1.1 (CRITICAL or ELEVATED) | 63% (55-71) | 43% (31-56) | 65% (55-74) |
 | Any abnormal vital (NEWS2 >= 1) | 67% (59-74) | 57% (44-69) | 69% (59-78) |
 
 **As a second reader (post hoc):** nurse alone caught 66.0% (58-73) of admitted patients; nurse or Relay caught 81.9% (75-87), i.e. 23 more admitted patients, at the cost of 13 more sent-home patients flagged (34.5% → 56.9%). This analysis was chosen after seeing the results.
 
-Relay and the nurse disagreed on 72 stays: 28 of 36 flagged only by the nurse were admitted, and 23 of 36 flagged only by Relay were admitted. Relay is roughly comparable to the nurse here, not better, and admission is itself an imperfect outcome.
+Relay and the nurse disagreed on 71 stays: 27 of 35 flagged only by the nurse were admitted, and 23 of 36 flagged only by Relay were admitted. Relay is roughly comparable to the nurse here, not better, and admission is itself an imperfect outcome.
 
 Full numbers, the nurse-ESI by Relay-level table and the failure cases: the **Evaluation** tab and `public/evaluation_results.json`.
 
@@ -119,6 +120,8 @@ MIMIC has vitals and a short complaint only. What a paramedic also reports (skin
 | **Ch. 10 (held-out), v2.1** | 17+22 | 70.6% (47-87) | 11.8% (3-34) | 22.7% (10-43) | 10.3% (4-24) |
 
 95% Wilson intervals. Under-18 cases are out of scope. Chapter 9 is optimistic because the rules were written on it; the held-out chapter 10 result is the honest one, and with 17 ESI 1-2 adult cases it is very uncertain. The chapter 10 parser had a bug on the first run (Set A texts paired with Set B answers); it was fixed and rerun, and the rules were not changed. On MIMIC (no observations available) v2.1 = 69.6% vs v2.0 = 68.7%.
+
+**v2.1.1 safety fix (after chapter 10 was opened).** An external review found that a negation could carry across a comma: "No trauma, chest pain radiating to left arm" hid the chest pain. v2.1.1 limits a negation to its own phrase. It was found and fixed after the held-out test, so it is not held-out; rerunning every evaluation gave the same numbers as v2.1 (chapter 9, chapter 10 and MIMIC). The v2.1 held-out output is kept as `public/esi_ch10_results_v2.1_heldout.json`.
 
 Reproduce: download the free handbook PDF (AHRQ Publication No. 12-0014, e.g. from govinfo.gov), install poppler (`pdftotext`), then `npx tsx src/eval/evaluate_esi.ts --pdf handbook.pdf --chapter 10`. The handbook text is not redistributed here.
 
@@ -147,11 +150,11 @@ to its vendor.
 ## Known limitations
 
 Adult thresholds only. Several thresholds are the author's judgement, not a guideline (listed in `docs/RULES.md`). Keyword
-complaint matching ignores negation. No real ambulance data. No field testing. This demo has no authentication.
+complaint matching handles simple negation ("denies", "no", "مفيش") within one phrase only; it can still be fooled by unusual phrasing. No real ambulance data. No field testing. This demo has no authentication.
 
 ## What I would do with another month
 
-Validate on real ambulance data and the ESI handbook cases, add clinician-reviewed pediatric thresholds, build noise-robust voice
+Validate on real ambulance handovers (not narrative teaching cases), add clinician-reviewed pediatric thresholds, build noise-robust voice
 capture and ECG upload (neither exists today), run a usability study with paramedics and ED nurses, and add a secure backend.
 
 ## Attribution

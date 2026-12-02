@@ -1,4 +1,6 @@
-# Relay rules, version 2.0.0
+# Relay rules (current: 2.1.1)
+
+The threshold table below is from v2.0 and is unchanged in v2.1. v2.1 added observation rules and negation (see the end of this page).
 
 Source of truth: `src/engine/rules.ts`. This page explains where each threshold comes from and how sure we are.
 **These thresholds were fixed before the MIMIC-IV-ED Demo data was opened and were not tuned on it.** The commit
@@ -48,8 +50,7 @@ HR 20-300, RR 4-80, SpO2 50-100, SBP 40-300, DBP 15-200 and below SBP, Temp 25-4
 ## Known limits
 
 - Population-agnostic: athletes, beta-blocked patients, chronic lung disease and pregnancy are not modelled.
-- Complaint matching is keyword based. Misspellings, negations ("no chest pain") and other languages are not handled; a
-  negated complaint still raises ELEVATED, which errs towards caution.
+- Complaint matching is keyword based. Misspellings and unusual phrasing are not handled. Since v2.1, a negation word ("no", "denies", "مفيش") cancels a match only inside its own phrase (v2.1.1).
 - Thresholds have never been validated on ambulance-measured data.
 
 ## Extractor freeze
@@ -59,3 +60,11 @@ HR 20-300, RR 4-80, SpO2 50-100, SBP 40-300, DBP 15-200 and below SBP, Temp 25-4
 ## Rules v2.1
 
 v2.1 (`src/engine/rules.ts`, `OBSERVATIONS` and `isNegated`) adds paramedic observations and negation handling. Developed on ESI handbook chapter 9, frozen at commit `707c3cf` before chapter 10 was opened. v2.0 is kept unchanged in `src/engine/rules_v2_0.ts`.
+
+## Rules v2.1.1
+
+Safety fix from an external review, made after chapter 10 was opened: a negation applies only within its own comma-separated phrase and the last 30 characters. All evaluations were rerun and gave identical numbers.
+
+## Extractor change
+
+Also after review: blood-pressure extraction now requires SBP 40-300 and DBP 15-200 (so a date like 12/04 is not read as BP). This changes the extractor freeze: the handover test set must be written after the commit that contains this line.

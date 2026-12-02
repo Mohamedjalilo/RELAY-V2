@@ -108,6 +108,12 @@ describe("v2.1 observations and negation", () => {
     expect(assess({ ...base, complaint: "عرقان وشاحب" }).level).toBe("ELEVATED");
     expect(assess({ ...base, complaint: "fell and hit his head, takes warfarin" }).level).toBe("ELEVATED");
   });
+  it("a negation does not swallow the next phrase (v2.1.1 safety fix)", () => {
+    expect(assess({ ...base, complaint: "No trauma, chest pain radiating to left arm" }).level).toBe("ELEVATED");
+    expect(assess({ ...base, complaint: "No known allergies, pale and sweaty" }).level).toBe("ELEVATED");
+    expect(assess({ ...base, complaint: "Usually healthy, now confused" }).level).toBe("ELEVATED");
+    expect(assess({ ...base, complaint: "مفيش حساسية، عرقان وشاحب" }).level).toBe("ELEVATED");
+  });
   it("negated phrases do not count", () => {
     expect(assess({ ...base, complaint: "leg pain, denies chest pain or shortness of breath" }).level).toBe("ROUTINE");
     expect(assess({ ...base, complaint: "مفيش ضيق تنفس" }).level).toBe("ROUTINE");

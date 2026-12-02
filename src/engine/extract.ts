@@ -34,7 +34,7 @@ export function extractFromTranscript(raw: string): Extracted {
 
   // blood pressure "90 over 60", "90/60", "90 على 60"
   let m = first(/(?:blood\s*pressure|\bbp\b|pressure|(?:ال)?ضغط(?:ه|ها)?)?[\s:=]*(\d{2,3})\s*(?:over|\/|على|علي)\s*(\d{2,3})/i);
-  if (m && Number(m[1]) > Number(m[2])) { out.sbp = Number(m[1]); out.dbp = Number(m[2]); hit("bp", "BP", `${m[1]}/${m[2]}`, m); }
+  if (m && Number(m[1]) > Number(m[2]) && Number(m[1]) >= 40 && Number(m[1]) <= 300 && Number(m[2]) >= 15 && Number(m[2]) <= 200) { out.sbp = Number(m[1]); out.dbp = Number(m[2]); hit("bp", "BP", `${m[1]}/${m[2]}`, m); }
 
   const num = (key: "hr" | "rr" | "spo2" | "gcs", label: string, words: string, lo: number, hi: number) => {
     const re = new RegExp(`(?:${words})${FILL}${NUM}`, "i");

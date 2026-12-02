@@ -34,8 +34,8 @@ function CardDetail({ rec }: { rec: CaseRecord }) {
     setOverriding(false);
   };
 
-  const Row = ({ k, v }: { k: string; v: string }) => (
-    <div className="grid grid-cols-[34px_1fr] gap-2 border-b border-slate-100 py-1.5 text-sm"><dt className="font-extrabold text-sky-800">{k}</dt><dd className="text-slate-800">{v}</dd></div>
+  const Row = ({ k, l, v }: { k: string; l: string; v: string }) => (
+    <div className="grid grid-cols-[96px_1fr] gap-2 border-b border-slate-100 py-1.5 text-sm"><dt><span className="font-extrabold text-sky-800">{k}</span> <span className="text-[11px] text-slate-500">{l}</span></dt><dd className="text-slate-800">{v}</dd></div>
   );
 
   return (
@@ -52,15 +52,15 @@ function CardDetail({ rec }: { rec: CaseRecord }) {
       </div>
 
       <dl>
-        <Row k="I" v={card.imist.I} />
-        <Row k="M" v={card.imist.M} />
-        <Row k="I" v={card.imist.I2} />
-        <Row k="S" v={card.imist.S} />
-        <Row k="T" v={card.imist.T} />
-        <Row k="A" v={card.ambo.A} />
-        <Row k="M" v={card.ambo.M} />
-        <Row k="B" v={card.ambo.B} />
-        <Row k="O" v={card.ambo.O} />
+        <Row k="I" l="ID" v={card.imist.I} />
+        <Row k="M" l="Mechanism" v={card.imist.M} />
+        <Row k="I" l="Injuries" v={card.imist.I2} />
+        <Row k="S" l="Signs" v={card.imist.S} />
+        <Row k="T" l="Treatment" v={card.imist.T} />
+        <Row k="A" l="Allergies" v={card.ambo.A} />
+        <Row k="M" l="Meds" v={card.ambo.M} />
+        <Row k="B" l="Background" v={card.ambo.B} />
+        <Row k="O" l="Other" v={card.ambo.O} />
       </dl>
       <div className="text-[11px] text-slate-500">IMIST-AMBO handover{rec.paramedic ? `, sent by ${rec.paramedic}` : ""}. {card.redactionSummary}</div>
 

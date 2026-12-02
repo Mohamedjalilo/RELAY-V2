@@ -1,7 +1,7 @@
 {
   "meta": {
     "project": "RELAY v2",
-    "rulesVersion": "2.1.0",
+    "rulesVersion": "2.1.1",
     "seed": 20261204,
     "synthetic": false,
     "dataset": "MIMIC-IV-ED Demo v2.2, triage.csv",

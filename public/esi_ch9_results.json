@@ -2,7 +2,7 @@
   "meta": {
     "source": "ESI v4 Implementation Handbook (AHRQ 2012), chapter 9, PDF pages 77-90. Case text is not redistributed.",
     "role": "development set (rules v2.1 were written while looking at these cases)",
-    "currentRulesVersion": "2.1.0",
+    "currentRulesVersion": "2.1.1",
     "positive": "handbook answer ESI 1 or 2",
     "adapterNotes": "See src/eval/esiHandbook.ts. Under-18 cases are out of scope. 'Vital signs within normal limits' is converted to typical normal values.",
     "normalVitalsAssumed": 21

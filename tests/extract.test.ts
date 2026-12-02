@@ -40,6 +40,9 @@ describe("transcript extraction", () => {
     expect(extractFromTranscript("temperature 102.2").tempC).toBe(39);
     expect(extractFromTranscript("pulse 900").hr).toBeUndefined();
   });
+  it("does not read a date like 12/04 as blood pressure", () => {
+    expect(extractFromTranscript("seen on 12/04 for the same pain").sbp).toBeUndefined();
+  });
   it("rejects BP where diastolic is not below systolic", () => {
     expect(extractFromTranscript("bp 60 over 90").sbp).toBeUndefined();
   });
