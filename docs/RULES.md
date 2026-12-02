@@ -51,3 +51,7 @@ HR 20-300, RR 4-80, SpO2 50-100, SBP 40-300, DBP 15-200 and below SBP, Temp 25-4
 - Complaint matching is keyword based. Misspellings, negations ("no chest pain") and other languages are not handled; a
   negated complaint still raises ELEVATED, which errs towards caution.
 - Thresholds have never been validated on ambulance-measured data.
+
+## Extractor freeze
+
+`src/engine/extract.ts` and `src/engine/numberwords.ts` were frozen at commit `c230e00`, before the clinician-written handover test set (`data/handover_test.txt`) existed. `git diff c230e00 HEAD -- src/engine/extract.ts src/engine/numberwords.ts` shows any later change.
