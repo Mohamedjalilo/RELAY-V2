@@ -40,7 +40,7 @@ Two linked screens (one page, split, or two browser windows that sync live):
 1. **Ambulance:** the paramedic speaks, types or pastes the radio report. Fixed rules (English and Egyptian Arabic, no language model) fill the form fields, highlighted for checking. Relay builds an **IMIST-AMBO** handover card, scrubs national IDs and phone numbers from free text, and shows a rules-based result with the exact rules that fired.
 2. **Hospital:** the ED board receives the card with a countdown to arrival. A clinician confirms or overrides (a written reason is required for an override). Every action is logged.
 
-Outcomes: `CRITICAL`, `ELEVATED`, `NO HIGH-ACUITY SIGNAL`, `INSUFFICIENT DATA`, `OUT OF SCOPE (under 18)`.
+Outcomes: `CRITICAL`, `ELEVATED`, `ROUTINE` (shown as **NO HIGH-ACUITY SIGNAL** in the app), `INSUFFICIENT DATA`, `OUT OF SCOPE (under 18)`. The code and result files use `ROUTINE`.
 No language model is used in any decision. Rules and sources: [`docs/RULES.md`](docs/RULES.md).
 
 ## Run it
@@ -122,7 +122,7 @@ MIMIC has vitals and a short complaint only. What a paramedic also reports (skin
 
 95% Wilson intervals. Under-18 cases are out of scope. Chapter 9 is optimistic because the rules were written on it; the held-out chapter 10 result is the honest one, and with 17 ESI 1-2 adult cases it is very uncertain. The chapter 10 parser had a bug on the first run (Set A texts paired with Set B answers); it was fixed and rerun, and the rules were not changed. On MIMIC (no observations available) v2.1 = 69.6% vs v2.0 = 68.7%.
 
-**v2.1.1 safety fix (after chapter 10 was opened).** An external review found that a negation could carry across a comma: "No trauma, chest pain radiating to left arm" hid the chest pain. v2.1.1 limits a negation to its own phrase. It was found and fixed after the held-out test, so it is not held-out; rerunning every evaluation gave the same numbers as v2.1 (chapter 9, chapter 10 and MIMIC). The v2.1 held-out output is kept as `public/esi_ch10_results_v2.1_heldout.json`.
+**v2.1.1 safety fix (after chapter 10 was opened).** An external review found that a negation could carry across a comma: "No trauma, chest pain radiating to left arm" hid the chest pain. v2.1.1 limits a negation to its own phrase. It was found and fixed after the held-out test, so it is not held-out; rerunning every evaluation gave the same numbers as v2.1 (chapter 9, chapter 10 and MIMIC). The v2.1 held-out output is kept as `public/esi_ch10_results_v2.1_heldout.json` (its `currentRulesVersion` is 2.1.0); its results are identical, case by case, to `public/esi_ch10_results.json` produced with 2.1.1, because the fix changed no chapter-10 case.
 
 Reproduce: download the free handbook PDF (AHRQ Publication No. 12-0014, e.g. from govinfo.gov), install poppler (`pdftotext`), then `npx tsx src/eval/evaluate_esi.ts --pdf handbook.pdf --chapter 10`. The handbook text is not redistributed here.
 
@@ -143,8 +143,7 @@ Transcription accuracy has not been measured; that is why every filled field is 
 
 ## Privacy
 
-Everything runs in the browser. No server, no account, no analytics. Cases are kept in `localStorage` and a `BroadcastChannel`
-so two windows can sync. There is no patient name field. Pattern scrubbing removes national IDs, phone numbers, e-mails and
+Cases, handover cards and the audit log stay in the browser (`localStorage` and a `BroadcastChannel` so two windows can sync): no database, no account, no analytics. The one server part is the optional `/api/transcribe` function on the Vercel deployment: when you press Record, the audio clip is sent through it to Google Gemini for speech-to-text only, and the transcript comes back to the browser. The GitHub Pages mirror has no server part. There is no patient name field. Pattern scrubbing removes national IDs, phone numbers, e-mails and
 "name is ..." phrases but **cannot** find a bare name. Optional dictation uses the browser's speech service, which may send audio
 to its vendor.
 

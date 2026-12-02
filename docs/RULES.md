@@ -16,7 +16,7 @@ judgements that vitals cannot supply.
 |---|---|
 | CRITICAL | Pattern like ESI 1-2. Pre-alert the resuscitation team. |
 | ELEVATED | Danger-zone style findings or a high-risk complaint. Physician review before routing. |
-| ROUTINE | No high-acuity signal in **complete** core data. Not a statement that the patient is safe. |
+| ROUTINE (shown as NO HIGH-ACUITY SIGNAL in the app) | No high-acuity signal in **complete** core data. Not a statement that the patient is safe. |
 | INSUFFICIENT_DATA | Core data missing or implausible and nothing present is already alarming. Relay refuses to guess. |
 | OUT_OF_SCOPE | Under 18. No validated pediatric thresholds. Relay refuses. |
 
