@@ -11,6 +11,14 @@ Relay turns a spoken or typed handover into an IMIST-AMBO card. On the Vercel de
 Derived values: MAP = DBP + (SBP - DBP) / 3; Shock Index = HR / SBP.
 
 ## Evaluation
+The path of the evaluation, in order (the Evaluation page of the app shows the same story with all numbers and a glossary):
+1. **Rules written and frozen first** (commit `0625901`), before any evaluation data was opened.
+2. **Test 1, MIMIC-IV-ED** (a widely used public emergency-department database from MIT and Beth Israel Deaconess Medical Center, on PhysioNet): weak result, 69.6% of patients the nurse called ESI 1-2 flagged, 25.2% confident misses. ESI is the five-level US triage scale; 1-2 means high acuity. We did not tune to this result.
+3. **Finding:** that database has no paramedic observations (skin colour, work of breathing), so rules ignored what a paramedic would say.
+4. **Test 2, ESI Implementation Handbook v4, chapter 9** (published by AHRQ, a US federal health agency; practice cases with expert answers): used as the development set, to add observation rules and negation. Optimistic by construction.
+5. **Test 3, handbook chapter 10, held-out:** rules were frozen (`707c3cf`) before this chapter was opened. Sensitivity 64.7% to 70.6% (95% CI 47-87); the direction is right, the evidence is not conclusive.
+6. **Review fix and extra tests:** an external reviewer found a negation bug (fixed in v2.1.1, all results re-run, identical); a fault-injection test and a 25-case handover-extraction test (rules vs AI with acceptance checks) were added.
+
 - Metric: sensitivity for nurse-assigned ESI 1-2 (abstentions counted as misses), confident misses, over-triage of ESI 3-5, abstention rate, and 95% Wilson intervals.
 - Measurement: `npm run eval` on MIMIC-IV-ED Demo v2.2 `triage.csv` (222 stays, 207 with a nurse-assigned ESI), compared with NEWS2 >= 5 and Shock Index >= 1.0 (plus post hoc baselines). Rules were frozen (commit `0625901`) before the data was opened; extractor freeze commits are recorded in `docs/RULES.md`.
 - Stress test: 788 single-vital drop trials and 788 single-vital corruption trials across 197 complete stays (seed `20261204`); count alarmed cases that become reassuring.

@@ -10,6 +10,35 @@ function Cell({ c }: { c: CI }) {
 }
 
 
+/** One step of the evaluation story: what was tested, what it showed, and what we did next. */
+function Step({ n, tag, title, children }: { n: number; tag: string; title: string; children: React.ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-white">{n}</span>
+      <div className="min-w-0 text-sm text-slate-800">
+        <div className="font-bold">{title} <span className="ms-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">{tag}</span></div>
+        <div className="mt-0.5 text-slate-700">{children}</div>
+      </div>
+    </li>
+  );
+}
+
+const TERMS: [string, string][] = [
+  ["MIMIC-IV-ED (Demo)", "A public, de-identified database of emergency-department visits from Beth Israel Deaconess Medical Center in Boston, published by MIT's Laboratory for Computational Physiology on PhysioNet. It is widely used in clinical machine-learning research. We use its open demo subset. It holds triage vitals, a short complaint text and the nurse's ESI level."],
+  ["ESI (Emergency Severity Index)", "A five-level triage scale used in many US emergency departments: 1 is most urgent, 5 least. A triage nurse assigns it. Here \"high acuity\" means ESI 1 or 2, and that is the label Relay is checked against. The nurse's level is a judgement, not ground truth."],
+  ["ESI Implementation Handbook v4", "The training handbook published by AHRQ, a US federal health agency. It contains practice cases with expert-assigned ESI answers, which makes it a reference with known answers. The case text is not redistributed here; the repository holds only the adapter and results."],
+  ["Development set vs held-out set", "A development set is data we looked at while writing or changing rules, so its numbers are optimistic. A held-out set is opened only after the rules are frozen, so its numbers are the honest ones."],
+  ["Freeze commit", "A git commit hash recorded before a dataset was opened. `git diff <hash> HEAD -- <file>` shows any later change to that file."],
+  ["Sensitivity (strict)", "Of the patients who really were ESI 1-2, the share Relay flagged. If Relay refused to decide (abstained), that counts as a miss."],
+  ["Confident miss", "Relay said ROUTINE on a patient who was ESI 1-2. This is the worst error type."],
+  ["Over-triage", "Share of ESI 3-5 patients that Relay flagged anyway."],
+  ["Abstain / INSUFFICIENT_DATA", "Relay returns an explicit \"cannot decide\" when core values are missing or implausible, instead of guessing."],
+  ["NEWS2", "National Early Warning Score 2, a UK Royal College of Physicians score computed from vitals. Used here as a baseline."],
+  ["Shock Index", "Heart rate divided by systolic blood pressure. Used here as a baseline."],
+  ["95% Wilson interval", "A range for a proportion that accounts for sample size. Wide ranges mean the sample is small and differences may be chance."],
+  ["Acceptance checks", "Code that accepts an AI-proposed field only if its quote is in the transcript, its number is in the quote and the value is plausible. The AI proposes; the checks and the rules decide."],
+];
+
 /** Collapsible section: title and one plain sentence stay visible; the tables open under "For details". */
 function Fold({ title, gist, children }: { title: string; gist: string; children: React.ReactNode }) {
   return (
@@ -75,6 +104,33 @@ export function EvalPanel() {
           <li><b>3. What happens when a vital is missing?</b> With one vital removed, Relay turned an alarming case into ROUTINE {d.stress.drop.relayAlarmedToRoutine} of {d.stress.drop.trials} times; NEWS2 did so {d.stress.drop.news2AlarmedToNegative} times and Shock Index {d.stress.drop.siAlarmedToNegative} times. Relay does this by design: a ROUTINE call requires complete core vitals.</li>
         </ol>
         <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900"><b>What this does not show:</b> small samples; the handover set is 25 typed transcripts by one author (speech-to-text is not measured); triage data is ED vitals from one US hospital, adults only, with a nurse's judgement as the reference. Relay supports the ED nurse; it does not replace the nurse's decision. See "Limits of this evaluation" at the bottom.</p>
+      </div>
+
+      <div className="rounded-xl border border-slate-300 bg-white p-5">
+        <h2 className="text-lg font-bold">The path of the evaluation</h2>
+        <p className="mt-1 text-sm text-slate-700">The first test went badly. What we changed afterwards, and how we kept each later test honest, is the part to check. Terms are explained at the bottom of the page.</p>
+        <ol className="mt-4 space-y-4">
+          <Step n={1} tag="rules frozen" title="Write the rules, then freeze them">Thresholds come from published conventions (ESI danger-zone vitals, NEWS2 bands, shock index) and are labelled "author's choice" where they are not from a guideline. They were committed (<code>0625901</code>) before any evaluation data was opened. Table with sources: <code>docs/RULES.md</code>.</Step>
+          <Step n={2} tag="test 1 · MIMIC-IV-ED" title="First test on real ED data: weak">
+            MIMIC-IV-ED is a well-known public emergency-department database (MIT / PhysioNet). On {m.rowsEvaluated} adult stays the rules flagged {pct(sens.sensitivityStrict)} of the patients the nurse later called ESI 1-2, with {pct(sens.criticalUnderTriage)} confident misses and {pct(sens.overTriage)} over-triage. NEWS2 {"\u2265"} 5 flagged {pct(news.sensitivityStrict)}. We did not tune the rules to this result.
+          </Step>
+          <Step n={3} tag="finding" title="Why: the data lacks what a paramedic sees">MIMIC holds triage vitals and a short complaint, not observations such as skin colour, sweating or work of breathing, and it is a very sick sample, so most "over-triage" is ESI 3 patients. Our reading of the misses: the rules ignored information that a paramedic would report.</Step>
+          <Step n={4} tag="test 2 · ESI handbook ch. 9 · development set" title="Add observations and negation, using the handbook's practice cases">
+            ESI Implementation Handbook v4 (AHRQ, a US federal health agency) has practice cases with expert answers. Chapter 9 was our development set: rules v2.1 were written while looking at it.
+            {esi.ch9 && <> Sensitivity went from {pct(esi.ch9.v2_0.sensitivityStrict)} to {pct(esi.ch9.current.sensitivityStrict)}. Optimistic by construction, because we looked at these cases.</>}
+          </Step>
+          <Step n={5} tag="test 3 · ESI handbook ch. 10 · held-out" title="Freeze, then open a chapter we had never looked at">
+            v2.1 was frozen (<code>707c3cf</code>) before chapter 10 was opened.
+            {esi.ch10 && <> On the held-out cases sensitivity went from {pct(esi.ch10.v2_0.sensitivityStrict)} to {pct(esi.ch10.current.sensitivityStrict)} {ci(esi.ch10.current.sensitivityStrict)}, confident misses from {pct(esi.ch10.v2_0.confidentMisses)} to {pct(esi.ch10.current.confidentMisses)}, over-triage unchanged at {pct(esi.ch10.current.overTriage)}. The direction is right, but with {esi.ch10.current.nPositive} high-acuity cases the intervals overlap, so this is not proof of improvement.</>}
+          </Step>
+          <Step n={6} tag="review fix" title="External review found a safety bug; fixed and everything re-run">After chapter 10 was opened, a reviewer showed that a negation word ("no", "denies") could cancel a match in a different phrase. v2.1.1 limits a negation to its own phrase. All evaluations were re-run and gave identical numbers. The extractor also stopped reading a date such as 12/04 as a blood pressure (<code>212a84c</code>).</Step>
+          <Step n={7} tag="test 4 · fault injection" title="Remove or corrupt one vital and see what the system does">
+            In {d.stress.drop.trials} trials with one vital removed, Relay turned an alarming case into ROUTINE {d.stress.drop.relayAlarmedToRoutine} times; NEWS2 {d.stress.drop.news2AlarmedToNegative}, Shock Index {d.stress.drop.siAlarmedToNegative}. Relay refuses to give a ROUTINE call without complete core vitals; unit tests check this.
+          </Step>
+          <Step n={8} tag="test 5 · handover extraction" title="Does what the paramedic said reach the card?">
+            {hr?.rules && hr?.ai ? <>Prompt and acceptance checks were frozen (<code>7123683</code>) before the {hr.meta.cases} test cases were written, and scoring rules were fixed before any AI answer was collected. Rules captured {pct(hr.rules.captured)}; Gemini proposals that passed the checks captured {pct(hr.ai.captured)}, with no wrong or invented values, and the checks blocked {hr.meta.ai.rejectedByChecks} proposals. Typed transcripts only; speech-to-text is not measured.</> : <>Results are loading.</>}
+          </Step>
+        </ol>
       </div>
 
       <HandoverResults />
@@ -209,6 +265,12 @@ export function EvalPanel() {
             ))}
           </ul>
         ))}
+      </Fold>
+
+      <Fold title="Terms and sources" gist="What each term and dataset means, and where it comes from.">
+        <dl className="space-y-2 text-sm">
+          {TERMS.map(([t, x]) => <div key={t}><dt className="font-semibold">{t}</dt><dd className="text-slate-700">{x}</dd></div>)}
+        </dl>
       </Fold>
 
       <details className="rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-700">
