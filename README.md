@@ -163,7 +163,7 @@ capture and ECG upload (neither exists today), run a usability study with parame
 - MIMIC-IV-ED Demo v2.2: Johnson, Bulgarelli, Pollard, Celi, Mark, Horng. PhysioNet. ODbL. Goldberger et al., Circulation 2000.
 - NEWS2: Royal College of Physicians, 2017. ESI: Gilboy N, Tanabe P, Travers D, Rosenau AM. ESI Version 4 Implementation Handbook, 2012 edition, AHRQ Publication No. 12-0014 (practice and competency cases used for evaluation; not redistributed). ENA v5.
 - IMIST-AMBO: Iedema et al., BMJ Quality & Safety 2012.
-- Speech-to-text (optional, Vercel deployment only): Google Gemini API (gemini-2.5-flash, gemini-2.5-flash-lite).
+- Speech-to-text (optional, Vercel deployment only): Google Gemini API (current Flash model chosen at run time; free tier).
 - Libraries: React, Vite, Tailwind CSS, Vitest, tsx.
 - Code in this repository was written with AI assistance (Claude, Anthropic) and reviewed by the author.
 - Relay v1 (Colab prototype, DSH Hacks V2): https://github.com/Mohamedjalilo/RELAY. v2 is a rewrite: new architecture, rules and evaluation.
