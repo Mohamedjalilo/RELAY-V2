@@ -3,7 +3,7 @@
     "dataset": "data/handover_test.txt",
     "datasetSha256": "7a400203e01cc8611f0e119e0c20577259517208a39e031ddd318f02e617b4b8",
     "cases": 25,
-    "note": "Transcripts drafted with AI assistance, reviewed and edited by an ED clinician (the author), written after the extractor freeze (212a84c) and the AI prompt freeze (fill-1.0). See docs/RULES.md.",
+    "note": "Transcripts drafted with AI assistance, reviewed by the author (an ED intern), written after the extractor freeze (212a84c) and the AI prompt freeze (fill-1.0). See docs/RULES.md.",
     "ai": {
       "file": "data/handover_ai_cache.json",
       "sha256": "36abd954cb537c97d153c9d998f0f12903f4dfd22b8ed55521080d3efccfb29e",

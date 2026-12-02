@@ -9,10 +9,26 @@ function Cell({ c }: { c: CI }) {
   return <td className="px-2 py-1.5 text-right tabular-nums">{pct(c)} <span className="text-[11px] text-slate-500">{ci(c)}</span></td>;
 }
 
+
+/** Collapsible section: title and one plain sentence stay visible; the tables open under "For details". */
+function Fold({ title, gist, children }: { title: string; gist: string; children: React.ReactNode }) {
+  return (
+    <details className="group rounded-xl border border-slate-300 bg-white">
+      <summary className="flex cursor-pointer list-none items-start justify-between gap-3 p-4">
+        <span><span className="block text-base font-bold">{title}</span><span className="mt-0.5 block text-sm text-slate-600">{gist}</span></span>
+        <span className="shrink-0 rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700 group-open:bg-slate-100">For details</span>
+      </summary>
+      <div className="overflow-x-auto border-t border-slate-200 p-5">{children}</div>
+    </details>
+  );
+}
+
 export function EvalPanel() {
   const [d, setD] = useState<any>(null);
   const [state, setState] = useState<"loading" | "missing" | "ok">("loading");
   const [open, setOpen] = useState<string | null>(null);
+  const [hr, setHr] = useState<any>(null);
+  useEffect(() => { fetch(`${import.meta.env.BASE_URL}handover_results.json`).then((r) => (r.ok ? r.json() : null)).then(setHr).catch(() => setHr(null)); }, []);
 
   const [esi, setEsi] = useState<{ ch9?: any; ch10?: any }>({});
   useEffect(() => {
@@ -48,10 +64,22 @@ export function EvalPanel() {
     <div className="space-y-5">
       {m.synthetic && <div className="rounded-lg border-2 border-red-600 bg-red-50 p-3 text-sm font-bold text-red-800">SYNTHETIC TEST DATA. These numbers are meaningless.</div>}
 
+      <div className="rounded-xl border-2 border-slate-800 bg-white p-5">
+        <h2 className="text-lg font-bold">Summary</h2>
+        <p className="mt-1 text-sm text-slate-700">Three measurements, each recomputed from committed data and code. Every section below opens under "For details". Intervals are 95% Wilson intervals and are wide.</p>
+        <ol className="mt-3 space-y-3 text-sm text-slate-800">
+          {hr?.rules && hr?.ai && (
+            <li><b>1. Does what the paramedic said reach the ED card?</b> On {hr.meta.cases} written handovers ({hr.rules.fieldsStated} stated fields, English and Egyptian Arabic), fixed rules captured {pct(hr.rules.captured)} and Gemini proposals that passed the acceptance checks captured {pct(hr.ai.captured)}. Wrong values: {pct(hr.rules.wrongValue)} vs {pct(hr.ai.wrongValue)}. Invented values (filled but never said): {hr.rules.invented.p === 0 && hr.ai.invented.p === 0 ? "none for either" : `${pct(hr.rules.invented)} vs ${pct(hr.ai.invented)}`}. The checks blocked {hr.meta.ai.rejectedByChecks} AI proposals before scoring.</li>
+          )}
+          <li><b>2. Do the triage rules flag patients the nurse later called ESI 1-2?</b> On {m.rowsEvaluated} stays ({m.dataset}), flagged {pct(sens.sensitivityStrict)} of them (an abstention counts as a miss), with {pct(sens.criticalUnderTriage)} confident misses and {pct(sens.overTriage)} of ESI 3-5 patients flagged. NEWS2 {"\u2265"} 5 flagged {pct(news.sensitivityStrict)}.</li>
+          <li><b>3. What happens when a vital is missing?</b> With one vital removed, Relay turned an alarming case into ROUTINE {d.stress.drop.relayAlarmedToRoutine} of {d.stress.drop.trials} times; NEWS2 did so {d.stress.drop.news2AlarmedToNegative} times and Shock Index {d.stress.drop.siAlarmedToNegative} times. Relay does this by design: a ROUTINE call requires complete core vitals.</li>
+        </ol>
+        <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900"><b>What this does not show:</b> small samples; the handover set is 25 typed transcripts by one author (speech-to-text is not measured); triage data is ED vitals from one US hospital, adults only, with a nurse's judgement as the reference. Relay supports the ED nurse; it does not replace the nurse's decision. See "Limits of this evaluation" at the bottom.</p>
+      </div>
+
       <HandoverResults />
 
-      <div className="rounded-xl border border-slate-300 bg-white p-5">
-        <h2 className="text-lg font-bold">What was measured</h2>
+      <Fold title="What was measured" gist="Can vitals and chief complaint flag patients the ED nurse later triaged ESI 1-2? The four headline rates.">
         <p className="mt-1 text-sm text-slate-700">
           Can Relay flag patients that the ED triage nurse later assigned <b>ESI 1 or 2</b>, using only vitals and chief complaint? Reference standard: the nurse-assigned ESI in <b>{m.dataset}</b>.
           {" "}{m.rowsEvaluated} stays evaluated ({sens.nPos} positives = {pct({ p: d.reference.prevalenceEsi12, lo: null, hi: null })}), {m.rowsExcludedNoAcuity} excluded for missing acuity. This sample is very sick: ESI 1: {d.acuityDistribution["1"] ?? 0}, ESI 2: {d.acuityDistribution["2"] ?? 0}, ESI 3: {d.acuityDistribution["3"] ?? 0}, ESI 4: {d.acuityDistribution["4"] ?? 0}, ESI 5: {d.acuityDistribution["5"] ?? 0}, so "over-triage" here almost always means an ESI 3 patient. Rules were fixed before this data was opened and not tuned on it.
@@ -71,11 +99,10 @@ export function EvalPanel() {
           ))}
         </div>
         <p className="mt-3 text-xs text-slate-500">Shown for the sensitive operating point (CRITICAL or ELEVATED = flag). NEWS2 ≥ 5 baseline: sensitivity {pct(news.sensitivityStrict)}, over-triage {pct(news.overTriage)}.</p>
-      </div>
+      </Fold>
 
       {esi.ch10 && (
-        <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-5">
-          <h2 className="text-lg font-bold">ESI handbook cases (with paramedic-style observations)</h2>
+        <Fold title="ESI handbook cases (with paramedic-style observations)" gist="A second, small test with observations MIMIC does not have (skin colour, work of breathing), split into development and held-out chapters.">
           <p className="mt-1 text-sm text-slate-700">MIMIC has no observations such as skin colour or work of breathing. The ESI v4 handbook cases do. Rules v2.1 added observations while looking at chapter 9 (practice cases), were frozen, and only then was chapter 10 (competency cases) opened as a held-out test. Positive = handbook answer ESI 1 or 2. Children are out of scope.</p>
           <table className="mt-3 w-full text-sm">
             <thead className="text-left text-xs text-slate-500"><tr><th className="px-2 py-1">Set</th><th className="px-2 py-1">Rules</th><th className="px-2 py-1 text-right">Sensitivity (strict)</th><th className="px-2 py-1 text-right">Confident misses</th><th className="px-2 py-1 text-right">ESI 3-5 flagged</th><th className="px-2 py-1 text-right">Abstained</th></tr></thead>
@@ -86,11 +113,10 @@ export function EvalPanel() {
             </tbody>
           </table>
           <p className="mt-2 text-xs text-slate-500">v2.1.1 (a negation safety fix made after chapter 10 was opened) gives exactly the same results as v2.1 on both chapters. Chapter 9 numbers are optimistic because the rules were written on them; the drop from chapter 9 to chapter 10 shows that. Chapter 10 has only {esi.ch10.current.nPositive} ESI 1-2 adult cases, so intervals are very wide. Handbook text is not redistributed; see README to reproduce.</p>
-        </div>
+        </Fold>
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-5">
-        <h2 className="text-lg font-bold">Comparison</h2>
+      <Fold title="Comparison" gist="Relay's rules next to NEWS2, Shock Index and other baselines, on the same stays.">
         <table className="mt-2 w-full text-sm">
           <thead className="text-left text-xs text-slate-500">
             <tr><th className="px-2 py-1">Method</th><th className="px-2 py-1 text-right">Sensitivity (strict)</th><th className="px-2 py-1 text-right">Confident misses</th><th className="px-2 py-1 text-right">Over-triage</th><th className="px-2 py-1 text-right">Abstains</th><th className="px-2 py-1 text-right">Share flagged</th></tr>
@@ -105,10 +131,9 @@ export function EvalPanel() {
           </tbody>
         </table>
         <p className="mt-2 text-xs text-slate-500">Brackets are 95% Wilson intervals. Hover a row for its definition. Baselines treat missing values as normal; Relay abstains. "Post hoc" baselines were added after the first results to compare methods that flag more patients. Reading guide: a method that flagged a random {pct(sens.flagged)} of patients would catch about {pct(sens.flagged)} of ESI 1-2 patients, so compare "Sensitivity" with "Share flagged".</p>
-      </div>
+      </Fold>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-5">
-        <h2 className="text-lg font-bold">Nurse ESI vs Relay level</h2>
+      <Fold title="Nurse ESI vs Relay level" gist="Cross-table: the nurse's ESI level against the level Relay gave the same stay.">
         <table className="mt-2 w-full text-sm">
           <thead className="text-left text-xs text-slate-500"><tr><th className="px-2 py-1"> </th>{["CRITICAL", "ELEVATED", "ROUTINE", "INSUFFICIENT_DATA"].map((h) => <th key={h} className="px-2 py-1 text-right">{h.replace("_", " ")}</th>)}</tr></thead>
           <tbody>
@@ -117,11 +142,10 @@ export function EvalPanel() {
             ))}
           </tbody>
         </table>
-      </div>
+      </Fold>
 
       {d.outcome && (
-        <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-5">
-          <h2 className="text-lg font-bold">Nurse, Relay, and what actually happened</h2>
+        <Fold title="Nurse, Relay, and what actually happened" gist="The same comparison against the real outcome (admitted or sent home), because the nurse's ESI is a judgement.">
           <p className="mt-1 text-sm text-slate-700">The nurse's ESI is a judgement, not truth. Here all three are compared with the real outcome: was the patient admitted (or transferred) or sent home?</p>
           <table className="mt-3 w-full text-sm">
             <thead className="text-left text-xs text-slate-500"><tr><th className="px-2 py-1">Who flagged</th><th className="px-2 py-1 text-right">Admitted patients caught</th><th className="px-2 py-1 text-right">Sent-home patients flagged</th><th className="px-2 py-1 text-right">Ambulance arrivals: admitted caught</th></tr></thead>
@@ -142,11 +166,10 @@ export function EvalPanel() {
             </div>
           )}
           <p className="mt-2 text-xs text-slate-500">{d.outcome.all.n} stays with a known outcome ({d.outcome.ambulanceArrivals.n} arrived by ambulance). Admission is an imperfect outcome: people are admitted for non-medical reasons too.</p>
-        </div>
+        </Fold>
       )}
 
-      <div className="rounded-xl border border-slate-300 bg-white p-5">
-        <h2 className="text-lg font-bold">Pre-hospital stress test</h2>
+      <Fold title="Pre-hospital stress test" gist="What happens when one vital is removed or replaced with garbage: Relay never turns it into ROUTINE; simple scores often do.">
         <p className="mt-1 text-sm text-slate-700">{d.stress.description}</p>
         <table className="mt-3 w-full text-sm">
           <thead className="text-left text-xs text-slate-500"><tr><th className="px-2 py-1">Perturbation</th><th className="px-2 py-1 text-right">Trials</th><th className="px-2 py-1 text-right">Relay: alarmed → ROUTINE</th><th className="px-2 py-1 text-right">NEWS2: alarmed → negative</th><th className="px-2 py-1 text-right">Shock Index: alarmed → negative</th></tr></thead>
@@ -163,10 +186,9 @@ export function EvalPanel() {
           </tbody>
         </table>
         <p className="mt-2 text-xs text-slate-500">Zero for Relay is by design (a ROUTINE call needs complete core vitals), and unit tests check it. The point is the contrast: simple scores quietly turn a lost value into reassurance. {d.dataQuality.completeCoreCases} of {m.rowsEvaluated} stays had all four core vitals and were used in the stress test.</p>
-      </div>
+      </Fold>
 
-      <div className="rounded-xl border border-slate-300 bg-white p-5">
-        <h2 className="text-lg font-bold">Open the failures</h2>
+      <Fold title="Open the failures" gist="Every case where Relay missed, abstained or raised a false alarm, so each one can be checked.">
         <div className="mt-2 flex flex-wrap gap-2">
           {failureSets.map(([key, label, list]) => (
             <button key={key} onClick={() => setOpen(open === key ? null : key)} className={`rounded-md border px-3 py-1.5 text-left text-xs font-semibold ${open === key ? "border-sky-700 bg-sky-50" : "border-slate-300 hover:bg-slate-50"}`}>
@@ -187,7 +209,7 @@ export function EvalPanel() {
             ))}
           </ul>
         ))}
-      </div>
+      </Fold>
 
       <details className="rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-700">
         <summary className="cursor-pointer font-semibold">Limits of this evaluation</summary>
