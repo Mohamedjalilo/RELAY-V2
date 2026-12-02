@@ -31,9 +31,11 @@ Quick check: `npm ci && npm test && npm run eval` reproduces the MIMIC results f
 
 ## The problem
 
-An ambulance crew reports to the emergency department by radio, under noise and time pressure. Details are lost and the
-receiving team learns the severity late. Simple early-warning scores make this worse in one specific way: when a vital sign
-is missing or garbled they silently count it as normal. Relay returns **INSUFFICIENT DATA** instead.
+In many emergency systems (including the author's ED in Egypt, by his observation) the hospital learns about a patient only when the ambulance arrives, and the crew reports out loud at the bedside while the team is already working. That costs **time** (preparation starts at the door, not during the drive) and **information** (in published studies about a quarter to a half of a spoken handover is lost, including details such as a blood thinner that change urgent decisions). Relay sends a structured card, with the paramedic's original words, to the hospital **before arrival**. Evidence and its limits: [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
+
+A second, specific risk: simple early-warning scores silently count a missing or garbled vital sign as normal. Relay returns **INSUFFICIENT DATA** instead.
+
+Intended hardware is a headset with a noise-cancelling microphone so the paramedic can talk with both hands on the patient; this is not built or tested. The demo uses the device microphone.
 
 ## What it does
 
