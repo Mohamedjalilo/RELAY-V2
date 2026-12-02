@@ -12,6 +12,7 @@ import { LEVEL_STYLE } from "./levels";
 import { EMPTY_FORM, PRESETS } from "./presets";
 import { store, type FieldEdit, type Provenance, type TranscriptRecord } from "./store";
 import { signIn } from "./auth";
+import { useLang } from "./i18n";
 
 const num = (s: string): number | undefined => (s.trim() === "" ? undefined : Number(s));
 const show = (n: number | undefined) => (n === undefined || Number.isNaN(n) ? "" : String(n));
@@ -22,6 +23,7 @@ const getVal = (f: HandoffForm, k: FormKey): unknown => (isVital(k) ? (f.vitals 
 const str = (v: unknown) => (v === undefined || v === null || v === "" || v === "U" || (typeof v === "number" && Number.isNaN(v)) ? "" : String(v));
 const arabic = (s: string) => /[؀-ۿ]/.test(s);
 
+const PRESET_AR: Record<string, string> = { shock: "صدمة إنتانية", chest: "ألم صدر، علامات طبيعية", sensor: "عطل في الجهاز", routine: "إصابة بسيطة، بيانات كاملة", child: "طفل 6 سنين" };
 type Src = "AI" | "rules";
 interface Fill { src: Src; orig: string; quote: string }
 
@@ -35,6 +37,7 @@ function Field({ label, children, wide, badge }: { label: string; children: Reac
 }
 
 export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
+  const { tr } = useLang();
   const [form, setForm] = useState<HandoffForm>(EMPTY_FORM);
   const [sentId, setSentId] = useState<string | null>(null);
   // Starts signed in as the demo paramedic so the form is visible at once; "Sign out" shows the sign-in screen.
@@ -96,20 +99,20 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
   /** Model proposals go through validateAiItems; if the model is unavailable the fixed rules fill instead. */
   const fillByAi = async (t: string, l: "en" | "ar", items?: any[], model?: string) => {
     if (!items) {
-      if (!serverAi) { fillByRules(t); setFilledBy("Fixed rules (AI not available here)"); return; }
+      if (!serverAi) { fillByRules(t); setFilledBy(tr("Fixed rules (AI not available here)", "قواعد ثابتة (الذكاء الاصطناعي مش متاح هنا)")); return; }
       setBusy("filling");
       try {
         const j = await post({ task: "text", transcript: t, lang: l });
         if (!j.ok) throw new Error(j.error);
         items = j.fields; model = j.model;
       } catch (e: any) {
-        fillByRules(t); setFilledBy("Fixed rules (AI failed: " + String(e?.message ?? "error").slice(0, 80) + ")"); setBusy(""); return;
+        fillByRules(t); setFilledBy(tr("Fixed rules (AI failed: ", "قواعد ثابتة (الذكاء الاصطناعي فشل: ") + String(e?.message ?? "error").slice(0, 80) + ")"); setBusy(""); return;
       }
       setBusy("");
     }
     const { values, accepted, rejected: rej } = validateAiItems(t, items ?? []);
     applyFill(values, accepted, "AI"); setRejected(rej);
-    setFilledBy(`AI (Gemini ${model ?? ""}), each value checked against the transcript`);
+    setFilledBy(tr(`AI (Gemini ${model ?? ""}), each value checked against the transcript`, `الذكاء الاصطناعي (Gemini ${model ?? ""})، وكل قيمة اتراجعت على الكلام الأصلي`));
   };
 
   const resetAll = () => {
@@ -129,9 +132,9 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
         let t = "";
         for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " ";
         t = t.trim(); draftRef.current = t; setDraft(t);
-        fillByRules(t); setFilledBy("Live draft: fixed rules, will be replaced when you stop");
+        fillByRules(t); setFilledBy(tr("Live draft: fixed rules, will be replaced when you stop", "مسودة مباشرة بالقواعد الثابتة، هتتبدل لما توقف التسجيل"));
       };
-      sr.onerror = (e: any) => { if (!serverAi) setMsg(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microphone is blocked here. Type or paste the handover, or use a sample." : `Dictation error: ${e.error}`); };
+      sr.onerror = (e: any) => { if (!serverAi) setMsg(e.error === "not-allowed" || e.error === "service-not-allowed" ? tr("Microphone is blocked here. Type or paste the handover, or use a sample.", "الميكروفون مقفول هنا. اكتب أو الصق التسليم، أو جرّب مثال.") : tr(`Dictation error: ${e.error}`, `خطأ في الإملاء الصوتي: ${e.error}`)); };
       sr.start();
       return sr;
     } catch { return null; }
@@ -157,31 +160,31 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
             const b64 = await new Promise<string>((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1] ?? ""); fr.readAsDataURL(blob); });
             const j = await post({ task: "audio", audio_b64: b64, mime_type: (rec.mimeType || "audio/webm").split(";")[0], lang: l });
             if (!j.ok) throw new Error(j.error || "AI failed");
-            if (!j.transcript) { setMsg("No speech detected. Try again closer to the microphone."); setBusy(""); return; }
+            if (!j.transcript) { setMsg(tr("No speech detected. Try again closer to the microphone.", "مفيش كلام اتسمع. جرّب تاني وانت قريب من الميكروفون.")); setBusy(""); return; }
             await lock(j.transcript, `Gemini ${j.model} (audio)`, l);
             setBusy("");
             await fillByAi(j.transcript, l, j.fields, j.model);
           } catch (e: any) {
             setBusy("");
             const d = draftRef.current;
-            if (d) { await lock(d, "Browser speech recognition (AI failed)", l); fillByRules(d); setFilledBy("Fixed rules (AI failed)"); }
-            setMsg(`AI could not process the recording${e?.message ? ": " + String(e.message).slice(0, 120) : ""}. ${d ? "Used the browser's draft and fixed rules instead." : "Type or paste the handover, or use a sample."}`);
+            if (d) { await lock(d, "Browser speech recognition (AI failed)", l); fillByRules(d); setFilledBy(tr("Fixed rules (AI failed)", "قواعد ثابتة (الذكاء الاصطناعي فشل)")); }
+            setMsg(tr(`AI could not process the recording${e?.message ? ": " + String(e.message).slice(0, 120) : ""}. ${d ? "Used the browser's draft and fixed rules instead." : "Type or paste the handover, or use a sample."}`, `الذكاء الاصطناعي ماقدرش يعالج التسجيل${e?.message ? ": " + String(e.message).slice(0, 120) : ""}. ${d ? "استخدمنا مسودة المتصفح والقواعد الثابتة بدله." : "اكتب أو الصق التسليم، أو جرّب مثال."}`));
           }
         };
         mediaRef.current = rec;
         rec.start(); setListening(true);
         recRef.current = startLiveDraft();
         setTimeout(() => rec.state === "recording" && rec.stop(), 55000); // keep clips under the server limit
-      } catch { setMsg("Microphone is blocked or missing. Type or paste the handover, or use a sample."); }
+      } catch { setMsg(tr("Microphone is blocked or missing. Type or paste the handover, or use a sample.", "الميكروفون مقفول أو مش موجود. اكتب أو الصق التسليم، أو جرّب مثال.")); }
       return;
     }
     // No AI server: the browser's own engine writes the words and fixed rules fill the fields.
     const sr = startLiveDraft();
-    if (!sr) { setMsg("Dictation is not available in this browser. Type or paste the handover, or use a sample."); return; }
+    if (!sr) { setMsg(tr("Dictation is not available in this browser. Type or paste the handover, or use a sample.", "الإملاء الصوتي مش متاح في المتصفح ده. اكتب أو الصق التسليم، أو جرّب مثال.")); return; }
     sr.onend = async () => {
       setListening(false);
       const d = draftRef.current;
-      if (d) { await lock(d, "Browser speech recognition", l); fillByRules(d); setFilledBy("Fixed rules"); }
+      if (d) { await lock(d, "Browser speech recognition", l); fillByRules(d); setFilledBy(tr("Fixed rules", "قواعد ثابتة")); }
     };
     recRef.current = sr; setListening(true);
   };
@@ -207,12 +210,12 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
         const j = await post({ task: "verify", transcript: locked.text, lang: locked.lang });
         if (!j.ok) throw new Error(j.error);
         const v = validateAiItems(locked.text, j.fields);
-        values = v.values; quotes = Object.fromEntries(v.accepted.map((a) => [a.key, a.quote])); by = `Second read by Gemini ${j.model}`;
-      } catch (e: any) { by = `AI unavailable (${String(e?.message ?? "error").slice(0, 60)}); second read by fixed rules`; }
+        values = v.values; quotes = Object.fromEntries(v.accepted.map((a) => [a.key, a.quote])); by = tr(`Second read by Gemini ${j.model}`, `قراءة تانية بواسطة Gemini ${j.model}`);
+      } catch (e: any) { by = tr(`AI unavailable (${String(e?.message ?? "error").slice(0, 60)}); second read by fixed rules`, `الذكاء الاصطناعي مش متاح (${String(e?.message ?? "error").slice(0, 60)})؛ القراءة التانية بالقواعد الثابتة`); }
     }
     if (!values) {
       const r = rulesToValues(extractFromTranscript(locked.text));
-      values = r.values; quotes = Object.fromEntries(r.accepted.map((a) => [a.key, a.quote])); by ||= "Second read by fixed rules (AI not available here)";
+      values = r.values; quotes = Object.fromEntries(r.accepted.map((a) => [a.key, a.quote])); by ||= tr("Second read by fixed rules (AI not available here)", "قراءة تانية بالقواعد الثابتة (الذكاء الاصطناعي مش متاح هنا)");
     }
     setCheck({ rows: compareValues(current, values, quotes, keys), by });
     setBusy("");
@@ -231,8 +234,8 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
   const badge = (k: FormKey) => {
     const f = fills[k];
     if (!f) return null;
-    if (audited(k)) return <span title={`Filled by ${f.src}: "${f.orig || "(empty)"}". Changed by hand; the change is logged and shown to the hospital.`} className="rounded bg-violet-100 px-1 text-[10px] font-bold text-violet-800">✎ manually audited</span>;
-    return <span title={f.quote ? `From the words: "${f.quote}"` : `Filled by ${f.src}`} className="rounded bg-amber-100 px-1 text-[10px] font-bold text-amber-800">{f.src}</span>;
+    if (audited(k)) return <span title={tr(`Filled by ${f.src}: "${f.orig || "(empty)"}". Changed by hand; the change is logged and shown to the hospital.`, `اتملت بواسطة ${f.src}: "${f.orig || "(فاضي)"}". اتعدلت باليد، والتعديل متسجل وبيظهر للمستشفى.`)} className="rounded bg-violet-100 px-1 text-[10px] font-bold text-violet-800">{tr("✎ manually audited", "✎ اتراجعت يدويًا")}</span>;
+    return <span title={f.quote ? tr(`From the words: "${f.quote}"`, `من الكلام: "${f.quote}"`) : tr(`Filled by ${f.src}`, `اتملت بواسطة ${f.src}`)} className="rounded bg-amber-100 px-1 text-[10px] font-bold text-amber-800">{f.src}</span>;
   };
 
   const live = useMemo(() => assess({ ageYears: form.ageYears, sex: form.sex, vitals: form.vitals, complaint: redact(form.complaint + " " + form.findings).text }), [form]);
@@ -262,14 +265,14 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
     return (
       <section aria-label="Paramedic sign-in" className="rounded-2xl border border-slate-300 bg-white shadow-sm">
         <header className="flex items-center justify-between rounded-t-2xl bg-[#0b2a4a] px-4 py-2.5 text-white">
-          <div className="flex items-center gap-2"><span aria-hidden>🚑</span><h2 className="text-sm font-bold tracking-wide">AMBULANCE · Paramedic sign-in</h2></div>
+          <div className="flex items-center gap-2"><span aria-hidden>🚑</span><h2 className="text-sm font-bold tracking-wide">{tr("AMBULANCE · Paramedic sign-in", "الإسعاف · دخول المسعف")}</h2></div>
         </header>
-        <form className="mx-auto max-w-sm space-y-3 p-6" onSubmit={(e) => { e.preventDefault(); const u = signIn(code, pin); if (u) { setMedic(u); setLoginErr(""); } else setLoginErr("Wrong code or PIN."); }}>
-          <label className="block text-xs font-semibold text-slate-600">Paramedic code<input className={input + " mt-1"} value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" /></label>
-          <label className="block text-xs font-semibold text-slate-600">PIN<input className={input + " mt-1"} type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value)} /></label>
+        <form className="mx-auto max-w-sm space-y-3 p-6" onSubmit={(e) => { e.preventDefault(); const u = signIn(code, pin); if (u) { setMedic(u); setLoginErr(""); } else setLoginErr(tr("Wrong code or PIN.", "الكود أو الرقم السري غلط.")); }}>
+          <label className="block text-xs font-semibold text-slate-600">{tr("Paramedic code", "كود المسعف")}<input className={input + " mt-1"} value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" /></label>
+          <label className="block text-xs font-semibold text-slate-600">{tr("PIN", "الرقم السري")}<input className={input + " mt-1"} type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value)} /></label>
           {loginErr && <div className="text-xs font-semibold text-red-700">{loginErr}</div>}
-          <button className="w-full rounded-lg bg-sky-700 py-2.5 text-sm font-bold text-white hover:bg-sky-800">Sign in</button>
-          <p className="text-[11px] text-slate-500">Demo sign-in with the codes prefilled (EMS001 / 2580). Not real security: it only records who sent each handover.</p>
+          <button className="w-full rounded-lg bg-sky-700 py-2.5 text-sm font-bold text-white hover:bg-sky-800">{tr("Sign in", "دخول")}</button>
+          <p className="text-[11px] text-slate-500">{tr("Demo sign-in with the codes prefilled (EMS001 / 2580). Not real security: it only records who sent each handover.", "دخول تجريبي والكود مكتوب جاهز (EMS001 / 2580). مش حماية حقيقية: بس بيسجل مين اللي بعت كل تسليم.")}</p>
         </form>
       </section>
     );
@@ -280,13 +283,13 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
   return (
     <section aria-label="Ambulance paramedic panel" className="rounded-2xl border border-slate-300 bg-white shadow-sm">
       <header className="flex items-center justify-between rounded-t-2xl bg-[#0b2a4a] px-4 py-2.5 text-white">
-        <div className="flex items-center gap-2"><span aria-hidden>🚑</span><h2 className="text-sm font-bold tracking-wide">AMBULANCE · Paramedic</h2></div>
-        <span className="flex items-center gap-2 text-xs text-sky-200">{medic.name}<button onClick={() => setMedic(null)} className="rounded border border-sky-300/50 px-1.5 py-0.5 text-[11px] hover:bg-white/10">Sign out</button></span>
+        <div className="flex items-center gap-2"><span aria-hidden>🚑</span><h2 className="text-sm font-bold tracking-wide">{tr("AMBULANCE · Paramedic", "الإسعاف · المسعف")}</h2></div>
+        <span className="flex items-center gap-2 text-xs text-sky-200">{medic.name}<button onClick={() => setMedic(null)} className="rounded border border-sky-300/50 px-1.5 py-0.5 text-[11px] hover:bg-white/10">{tr("Sign out", "خروج")}</button></span>
       </header>
       <div className="space-y-4 p-4">
         <div className="rounded-xl border border-sky-300 bg-sky-50 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-sm font-bold text-sky-900">🎙 Voice handover → AI fills the form</div>
+            <div className="text-sm font-bold text-sky-900">{tr("🎙 Voice handover → AI fills the form", "🎙 تسليم بالصوت ← الذكاء الاصطناعي يملى الخانات")}</div>
             <div className="flex flex-wrap items-center gap-1.5">
               {(SR || serverAi) && (
                 <>
@@ -294,7 +297,7 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
                     <option value="en-US">English</option><option value="ar-EG">عربي (مصري)</option>
                   </select>
                   <button type="button" onClick={toggleMic} disabled={!!busy} aria-pressed={listening} className={`rounded-md px-3 py-2 text-sm font-bold disabled:opacity-50 sm:py-1.5 sm:text-xs ${listening ? "animate-pulse bg-red-600 text-white" : "bg-slate-800 text-white"}`}>
-                    {listening ? "■ Stop" : busy === "transcribing" ? "AI listening back…" : "● Record"}
+                    {listening ? tr("■ Stop", "■ إيقاف") : busy === "transcribing" ? tr("AI listening back…", "الذكاء الاصطناعي بيسمع…") : tr("● Record", "● تسجيل")}
                   </button>
                 </>
               )}
@@ -308,63 +311,63 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
               dir="auto" aria-label="Transcript" readOnly={!!locked || listening}
               className={input + " min-h-[96px] text-[15px] leading-relaxed" + (locked ? " !bg-slate-50" : "") + (listening || busy === "transcribing" ? " italic !text-slate-500" : "")}
               value={shown} onChange={(e) => setText(e.target.value)}
-              placeholder="Press Record and speak, or type or paste the radio handover. Example: Male 67 years old, BP 82 over 50, pulse 128, oxygen saturation 91…"
+              placeholder={tr("Press Record and speak, or type or paste the radio handover. Example: Male 67 years old, BP 82 over 50, pulse 128, oxygen saturation 91…", "دوس تسجيل واتكلم، أو اكتب أو الصق التسليم. مثال: راجل عنده 67 سنة، الضغط 82 على 50، النبض 128، الأكسجين 91…")}
             />
-            {listening && <span className="absolute right-2 top-2 rounded bg-red-100 px-1.5 text-[10px] font-bold text-red-700">● LIVE DRAFT</span>}
+            {listening && <span className="absolute end-2 top-2 rounded bg-red-100 px-1.5 text-[10px] font-bold text-red-700">{tr("● LIVE DRAFT", "● مسودة مباشرة")}</span>}
           </div>
 
           {locked ? (
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
-              <span className="font-bold text-slate-800">🔒 Original words locked</span>
+              <span className="font-bold text-slate-800">{tr("🔒 Original words locked", "🔒 الكلام الأصلي اتقفل")}</span>
               <span>{new Date(locked.at).toLocaleTimeString()} · {locked.by} · {locked.source}</span>
               {locked.sha256 && <span className="font-mono" title={locked.sha256}>SHA-256 {locked.sha256.slice(0, 12)}…</span>}
-              <span>These words cannot be edited. They travel with the handover.</span>
+              <span>{tr("These words cannot be edited. They travel with the handover.", "الكلام ده مايتعدلش، وبيتبعت مع التسليم.")}</span>
             </div>
           ) : (
             !listening && !busy && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <button type="button" disabled={!text.trim()} onClick={() => lockTyped(text)} className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40">Lock text and fill fields</button>
-                <span className="text-[11px] text-slate-600">Locking keeps the original words unchanged as a record.</span>
+                <button type="button" disabled={!text.trim()} onClick={() => lockTyped(text)} className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40">{tr("Lock text and fill fields", "اقفل الكلام واملى الخانات")}</button>
+                <span className="text-[11px] text-slate-600">{tr("Locking keeps the original words unchanged as a record.", "القفل بيحفظ الكلام الأصلي زي ما هو كسجل.")}</span>
               </div>
             )
           )}
 
-          {busy && <div className="mt-2 text-xs font-semibold text-sky-800" role="status">{busy === "transcribing" ? "AI is writing down the recording and filling the form…" : busy === "filling" ? "AI is filling the form…" : "Second read in progress…"}</div>}
+          {busy && <div className="mt-2 text-xs font-semibold text-sky-800" role="status">{busy === "transcribing" ? tr("AI is writing down the recording and filling the form…", "الذكاء الاصطناعي بيكتب التسجيل وبيملى الخانات…") : busy === "filling" ? tr("AI is filling the form…", "الذكاء الاصطناعي بيملى الخانات…") : tr("Second read in progress…", "القراءة التانية شغالة…")}</div>}
           {msg && <div className="mt-1 text-xs font-semibold text-red-700">{msg}</div>}
 
           {filledBy && (
             <div className="mt-2 text-[11px] text-slate-700">
-              <b>Filled by:</b> {filledBy}. The AI only fills fields; fixed rules decide the alert level. Amber = filled automatically, please check. Hover a field's tag to see the words it came from.
-              {serverAi && " Recordings and text go to Google Gemini for this step only."}
+              <b>{tr("Filled by:", "اتملت بواسطة:")}</b> {filledBy}. {tr("The AI only fills fields; fixed rules decide the alert level. Amber = filled automatically, please check. Hover a field's tag to see the words it came from.", "الذكاء الاصطناعي بيملى الخانات بس؛ القواعد الثابتة هي اللي بتحدد درجة الخطورة. البرتقالي = اتملى أوتوماتيك، راجعه. وقّف الماوس على علامة الخانة تشوف الكلام اللي جت منه.")}
+              {serverAi && tr(" Recordings and text go to Google Gemini for this step only.", " التسجيل والكلام بيروحوا لـ Google Gemini في الخطوة دي بس.")}
             </div>
           )}
           {rejected.length > 0 && (
             <details className="mt-1 text-[11px] text-violet-900">
-              <summary className="cursor-pointer font-semibold">{rejected.length} AI suggestion{rejected.length > 1 ? "s" : ""} not used (failed the checks)</summary>
+              <summary className="cursor-pointer font-semibold">{tr(`${rejected.length} AI suggestion${rejected.length > 1 ? "s" : ""} not used (failed the checks)`, `${rejected.length} اقتراح من الذكاء الاصطناعي اترفض (ماعداش الفحص)`)}</summary>
               <ul className="mt-1 space-y-0.5">{rejected.map((r, i) => <li key={i}>• {r.field} = "{r.value}": {r.reason}{r.quote ? ` (quote: "${r.quote}")` : ""}</li>)}</ul>
             </details>
           )}
 
           {locked && (
             <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" disabled={!!busy} onClick={doubleCheck} className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">✓✓ Double check against the words</button>
-              <button type="button" disabled={!!busy} onClick={resetAll} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">New handover</button>
+              <button type="button" disabled={!!busy} onClick={doubleCheck} className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">{tr("✓✓ Double check against the words", "✓✓ راجع تاني على الكلام")}</button>
+              <button type="button" disabled={!!busy} onClick={resetAll} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">{tr("New handover", "تسليم جديد")}</button>
             </div>
           )}
           {check && (
             <div className="mt-2 rounded-lg border border-emerald-300 bg-white p-2 text-xs" aria-live="polite">
-              <div className="font-bold text-emerald-900">{checkIssues.length === 0 ? "✓ Every field matches the second read." : `${checkIssues.length} field${checkIssues.length > 1 ? "s" : ""} to look at`}</div>
-              <div className="text-[11px] text-slate-500">{check.by}. A difference is a prompt to listen again, not proof of an error.</div>
+              <div className="font-bold text-emerald-900">{checkIssues.length === 0 ? tr("✓ Every field matches the second read.", "✓ كل الخانات مطابقة للقراءة التانية.") : tr(`${checkIssues.length} field${checkIssues.length > 1 ? "s" : ""} to look at`, `${checkIssues.length} خانة محتاجة تبص عليها`)}</div>
+              <div className="text-[11px] text-slate-500">{check.by}. {tr("A difference is a prompt to listen again, not proof of an error.", "الاختلاف معناه اسمع تاني، مش دليل إن في غلط.")}</div>
               {checkIssues.length > 0 && (
                 <ul className="mt-1 space-y-1">
                   {checkIssues.map((r) => (
                     <li key={r.key} className="flex flex-wrap items-center gap-1.5">
                       <b>{FIELD_LABEL[r.key]}:</b>
-                      {r.status === "differs" && <span>form says <b>{r.form}</b>, second read says <b className="text-red-700">{r.reread}</b></span>}
-                      {r.status === "only_reread" && <span>empty in the form, the words say <b className="text-red-700">{r.reread}</b></span>}
-                      {r.status === "only_form" && <span className="text-slate-600">form has <b>{r.form}</b>, not found in the words (fine if you measured it yourself)</span>}
+                      {r.status === "differs" && <span>{tr("form says", "الخانة فيها")} <b>{r.form}</b>{tr(", second read says", "، والقراءة التانية بتقول")} <b className="text-red-700">{r.reread}</b></span>}
+                      {r.status === "only_reread" && <span>{tr("empty in the form, the words say", "الخانة فاضية، والكلام بيقول")} <b className="text-red-700">{r.reread}</b></span>}
+                      {r.status === "only_form" && <span className="text-slate-600">{tr("form has", "الخانة فيها")} <b>{r.form}</b>{tr(", not found in the words (fine if you measured it yourself)", "، ومش موجودة في الكلام (عادي لو انت قستها بنفسك)")}</span>}
                       {r.quote && <span className="text-slate-500">("{r.quote}")</span>}
-                      {r.status !== "only_form" && <button type="button" onClick={() => setAny(r.key, r.reread)} className="rounded border border-slate-300 px-1.5 py-0.5 text-[11px] font-semibold hover:bg-slate-50">Use {r.reread}</button>}
+                      {r.status !== "only_form" && <button type="button" onClick={() => setAny(r.key, r.reread)} className="rounded border border-slate-300 px-1.5 py-0.5 text-[11px] font-semibold hover:bg-slate-50">{tr("Use", "استخدم")} {r.reread}</button>}
                     </li>
                   ))}
                 </ul>
@@ -374,29 +377,29 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
         </div>
 
         <div>
-          <div className="mb-1.5 text-xs font-semibold text-slate-600">Or load a scenario (one click)</div>
+          <div className="mb-1.5 text-xs font-semibold text-slate-600">{tr("Or load a scenario (one click)", "أو حمّل حالة جاهزة (دوسة واحدة)")}</div>
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.map((p) => (
               <button key={p.id} title={p.hint} onClick={() => { resetAll(); setForm(p.form); }}
                 className="rounded-full border border-sky-300 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-900 hover:bg-sky-100">
-                {p.title}
+                {tr(p.title, PRESET_AR[p.id] ?? p.title)}
               </button>
             ))}
-            <button onClick={resetAll} className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">Clear</button>
+            <button onClick={resetAll} className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">{tr("Clear", "مسح")}</button>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Field label="Age (years)" badge={badge("ageYears")}><input className={input + tag("ageYears")} inputMode="numeric" value={show(form.ageYears)} onChange={(e) => set("ageYears", num(e.target.value))} /></Field>
-          <Field label="Sex" badge={badge("sex")}>
+          <Field label={tr("Age (years)", "السن (سنين)")} badge={badge("ageYears")}><input className={input + tag("ageYears")} inputMode="numeric" value={show(form.ageYears)} onChange={(e) => set("ageYears", num(e.target.value))} /></Field>
+          <Field label={tr("Sex", "النوع")} badge={badge("sex")}>
             <select className={input + tag("sex")} value={form.sex} onChange={(e) => set("sex", e.target.value as any)}>
-              <option value="U">Not reported</option><option value="M">Male</option><option value="F">Female</option>
+              <option value="U">{tr("Not reported", "مش متقال")}</option><option value="M">{tr("Male", "ذكر")}</option><option value="F">{tr("Female", "أنثى")}</option>
             </select>
           </Field>
-          <Field label="ETA (min)" badge={badge("etaMinutes")}><input className={input + tag("etaMinutes")} inputMode="numeric" value={show(form.etaMinutes)} onChange={(e) => set("etaMinutes", num(e.target.value))} /></Field>
+          <Field label={tr("ETA (min)", "الوصول بعد (دقيقة)")} badge={badge("etaMinutes")}><input className={input + tag("etaMinutes")} inputMode="numeric" value={show(form.etaMinutes)} onChange={(e) => set("etaMinutes", num(e.target.value))} /></Field>
           <Field label="AVPU" badge={badge("avpu")}>
             <select className={input + tag("avpu")} value={form.vitals.avpu ?? ""} onChange={(e) => setV("avpu", (e.target.value || undefined) as Avpu | undefined)}>
-              <option value="">Not assessed</option><option value="A">A alert</option><option value="V">V voice</option><option value="P">P pain</option><option value="U">U unresponsive</option>
+              <option value="">{tr("Not assessed", "ماتقيمش")}</option><option value="A">{tr("A alert", "A واعي")}</option><option value="V">{tr("V voice", "V بيستجيب للصوت")}</option><option value="P">{tr("P pain", "P بيستجيب للألم")}</option><option value="U">{tr("U unresponsive", "U مش بيستجيب")}</option>
             </select>
           </Field>
           {([["hr", "HR /min"], ["rr", "RR /min"], ["spo2", "SpO2 %"], ["sbp", "SBP mmHg"], ["dbp", "DBP mmHg"], ["tempC", "Temp °C"], ["gcs", "GCS 3-15"]] as const).map(([k, l]) => (
@@ -405,23 +408,23 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field wide label="Mechanism / complaint" badge={badge("complaint")}>
-            <textarea dir="auto" className={input + " min-h-[52px]" + tag("complaint")} value={form.complaint} onChange={(e) => set("complaint", e.target.value)} placeholder="What happened, in the paramedic's words" />
-            <div className="mt-1 text-[11px] text-slate-500">Never type a name, national ID or phone number. IDs and phones are scrubbed; names cannot be.</div>
+          <Field wide label={tr("Mechanism / complaint", "إيه اللي حصل / الشكوى")} badge={badge("complaint")}>
+            <textarea dir="auto" className={input + " min-h-[52px]" + tag("complaint")} value={form.complaint} onChange={(e) => set("complaint", e.target.value)} placeholder={tr("What happened, in the paramedic's words", "إيه اللي حصل، بكلام المسعف")} />
+            <div className="mt-1 text-[11px] text-slate-500">{tr("Never type a name, national ID or phone number. IDs and phones are scrubbed; names cannot be.", "ماتكتبش اسم أو رقم قومي أو رقم تليفون. الأرقام بتتشال أوتوماتيك، الأسامي لأ.")}</div>
           </Field>
-          <Field wide label="Injuries / illness findings" badge={badge("findings")}><textarea dir="auto" className={input + tag("findings")} rows={2} value={form.findings} onChange={(e) => set("findings", e.target.value)} /></Field>
-          <Field label="Treatment given" badge={badge("treatment")}><textarea dir="auto" className={input + tag("treatment")} rows={2} value={form.treatment} onChange={(e) => set("treatment", e.target.value)} /></Field>
-          <Field label="Allergies" badge={badge("allergies")}><textarea dir="auto" className={input + tag("allergies")} rows={2} value={form.allergies} onChange={(e) => set("allergies", e.target.value)} /></Field>
-          <Field label="Medications" badge={badge("medications")}><textarea dir="auto" className={input + tag("medications")} rows={2} value={form.medications} onChange={(e) => set("medications", e.target.value)} /></Field>
-          <Field label="Background" badge={badge("background")}><textarea dir="auto" className={input + tag("background")} rows={2} value={form.background} onChange={(e) => set("background", e.target.value)} /></Field>
-          <Field wide label="Other"><input dir="auto" className={input} value={form.other} onChange={(e) => set("other", e.target.value)} /></Field>
+          <Field wide label={tr("Injuries / illness findings", "الإصابات / الفحص")} badge={badge("findings")}><textarea dir="auto" className={input + tag("findings")} rows={2} value={form.findings} onChange={(e) => set("findings", e.target.value)} /></Field>
+          <Field label={tr("Treatment given", "العلاج اللي اتدى")} badge={badge("treatment")}><textarea dir="auto" className={input + tag("treatment")} rows={2} value={form.treatment} onChange={(e) => set("treatment", e.target.value)} /></Field>
+          <Field label={tr("Allergies", "الحساسية")} badge={badge("allergies")}><textarea dir="auto" className={input + tag("allergies")} rows={2} value={form.allergies} onChange={(e) => set("allergies", e.target.value)} /></Field>
+          <Field label={tr("Medications", "الأدوية")} badge={badge("medications")}><textarea dir="auto" className={input + tag("medications")} rows={2} value={form.medications} onChange={(e) => set("medications", e.target.value)} /></Field>
+          <Field label={tr("Background", "التاريخ المرضي")} badge={badge("background")}><textarea dir="auto" className={input + tag("background")} rows={2} value={form.background} onChange={(e) => set("background", e.target.value)} /></Field>
+          <Field wide label={tr("Other", "حاجات تانية")}><input dir="auto" className={input} value={form.other} onChange={(e) => set("other", e.target.value)} /></Field>
         </div>
-        {hasName && <div className="text-xs font-semibold text-red-700">The text mentions a name. Remove it before sending.</div>}
+        {hasName && <div className="text-xs font-semibold text-red-700">{tr("The text mentions a name. Remove it before sending.", "الكلام فيه اسم. شيله قبل ما تبعت.")}</div>}
 
         <div className={`rounded-xl border-2 ${st.ring} p-3`} aria-live="polite">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`rounded-md px-2.5 py-1 text-sm font-extrabold ${st.bg} ${st.text}`}>{st.label}</span>
-            <span className="text-xs text-slate-600">{st.sub}</span>
+            <span className="text-xs text-slate-600">{tr(st.sub, st.subAr)}</span>
           </div>
           <ul className="mt-2 space-y-0.5 text-sm text-slate-800">
             {live.reasons.map((r) => <li key={r.ruleId}>• {r.text}</li>)}
@@ -431,9 +434,9 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
         </div>
 
         <button onClick={send} disabled={listening || !!busy} className="w-full rounded-lg bg-sky-700 py-2.5 text-sm font-bold text-white hover:bg-sky-800 disabled:opacity-50">
-          I reviewed this. Send handover to the ED
+          {tr("I reviewed this. Send handover to the ED", "راجعت كل حاجة. ابعت التسليم للطوارئ")}
         </button>
-        {sentId && <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900" role="status">Sent as {sentId}. It now appears on the hospital screen.</div>}
+        {sentId && <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900" role="status">{tr(`Sent as ${sentId}. It now appears on the hospital screen.`, `اتبعت برقم ${sentId}. ظاهر دلوقتي على شاشة المستشفى.`)}</div>}
         {standalone && <div className="h-20 sm:hidden" aria-hidden />}
       </div>
       {standalone && (
@@ -441,10 +444,10 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
         <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t border-slate-300 bg-white/95 p-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] backdrop-blur sm:hidden">
           {(SR || serverAi) && (
             <button type="button" onClick={toggleMic} disabled={!!busy} className={`flex-1 rounded-xl py-4 text-base font-extrabold text-white disabled:opacity-50 ${listening ? "animate-pulse bg-red-600" : "bg-slate-800"}`}>
-              {listening ? "■ Stop" : busy === "transcribing" ? "AI…" : "● Record"}
+              {listening ? tr("■ Stop", "■ إيقاف") : busy === "transcribing" ? "AI…" : tr("● Record", "● تسجيل")}
             </button>
           )}
-          <button type="button" onClick={send} disabled={listening || !!busy} className="flex-[1.4] rounded-xl bg-sky-700 py-4 text-base font-extrabold text-white disabled:opacity-50">{sentId ? "✓ Sent" : "Reviewed · Send"}</button>
+          <button type="button" onClick={send} disabled={listening || !!busy} className="flex-[1.4] rounded-xl bg-sky-700 py-4 text-base font-extrabold text-white disabled:opacity-50">{sentId ? tr("✓ Sent", "✓ اتبعت") : tr("Reviewed · Send", "راجعت · ابعت")}</button>
         </div>
       )}
     </section>

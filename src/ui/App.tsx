@@ -3,6 +3,7 @@ import { EdPanel } from "./Ed";
 import { EmsPanel } from "./Ems";
 import { EvalPanel } from "./Eval";
 import { Logo } from "./Logo";
+import { setLang, useLang } from "./i18n";
 
 type Route = "split" | "ems" | "ed" | "eval";
 // Hash routing so the same links work in any host: #ems, #ed, #eval, or no hash for the split screen.
@@ -13,6 +14,7 @@ const parse = (): Route => {
 
 export default function App() {
   const [route, setRoute] = useState<Route>(parse);
+  const { tr, ar } = useLang();
   useEffect(() => {
     const f = () => setRoute(parse());
     window.addEventListener("hashchange", f);
@@ -28,7 +30,7 @@ export default function App() {
     <div className="min-h-screen">
       <header className="bg-[#0b2a4a] text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <button onClick={() => go("split")} className="flex items-center gap-3 text-left" aria-label="Relay home">
+          <button onClick={() => go("split")} className="flex items-center gap-3 text-start" aria-label="Relay home">
             <Logo />
             <div>
               <h1 className="text-xl font-extrabold leading-tight tracking-tight">Relay</h1>
@@ -36,10 +38,11 @@ export default function App() {
             </div>
           </button>
           <nav className="flex flex-wrap gap-1" aria-label="Views">
-            <Nav id="split" label="Both screens" />
-            <Nav id="ems" label="🚑 Ambulance" />
-            <Nav id="ed" label="🏥 Hospital" />
-            <Nav id="eval" label="Evaluation" />
+            <Nav id="split" label={tr("Both screens", "الشاشتين")} />
+            <Nav id="ems" label={tr("🚑 Ambulance", "🚑 الإسعاف")} />
+            <Nav id="ed" label={tr("🏥 Hospital", "🏥 المستشفى")} />
+            <Nav id="eval" label={tr("Evaluation", "التقييم")} />
+            <button onClick={() => setLang(ar ? "en" : "ar")} className="rounded-md border border-sky-300/60 px-3 py-1.5 text-sm font-bold text-white hover:bg-white/10" aria-label="Switch language">{ar ? "English" : "عربي"}</button>
           </nav>
         </div>
       </header>
@@ -47,10 +50,10 @@ export default function App() {
         {route === "split" && <div className="grid gap-4 lg:grid-cols-2"><EmsPanel /><EdPanel /></div>}
         {route === "ems" && <div className="mx-auto max-w-2xl"><EmsPanel standalone /></div>}
         {route === "ed" && <div className="mx-auto max-w-2xl"><EdPanel /></div>}
-        {route === "eval" && <div className="mx-auto max-w-4xl"><EvalPanel /></div>}
+        {route === "eval" && <div className="mx-auto max-w-4xl">{ar && <p className="mb-2 rounded-md bg-sky-50 p-2 text-sm text-sky-900">صفحة التقييم بالإنجليزي لأن الأرقام والمصطلحات موجهة للمحكمين والمراجعين.</p>}<div dir="ltr"><EvalPanel /></div></div>}
       </main>
       <footer className="px-4 pb-6 text-center text-xs text-slate-500">
-        Research prototype, not a medical device. Scenarios are invented. Data stays in this browser.
+        {tr("Research prototype, not a medical device. Scenarios are invented. Data stays in this browser.", "نموذج بحثي، مش جهاز طبي. الحالات متألفة. البيانات بتفضل في المتصفح ده.")}
       </footer>
     </div>
   );
