@@ -1,0 +1,794 @@
+{
+  "meta": {
+    "project": "RELAY v2",
+    "rulesVersion": "2.0.0",
+    "seed": 20261204,
+    "synthetic": false,
+    "dataset": "MIMIC-IV-ED Demo v2.2, triage.csv",
+    "datasetFile": "data/triage.csv",
+    "datasetSha256": "a0418ccaeaf9ac6c1528ce3c68df83f45e391f98819013ee37f6ee864c6fbb76",
+    "rowsInFile": 222,
+    "rowsEvaluated": 207,
+    "rowsExcludedNoAcuity": 15,
+    "positiveDefinition": "nurse-assigned ESI (acuity) = 1 or 2",
+    "evalAssumptions": [
+      "MIMIC-IV-ED has adults only, so age is not supplied (assumeAdult).",
+      "triage.csv has no consciousness field, so AVPU/GCS are not required for a ROUTINE call here (consciousnessAvailable=false). The app requires it.",
+      "Temperature in triage.csv is Fahrenheit and was converted to Celsius.",
+      "Vitals are ED triage measurements, not pre-hospital measurements.",
+      "Rules were frozen before this data was opened and were not tuned on it.",
+      "Baselines see vitals only. Relay's complaint matching is part of Relay."
+    ],
+    "node": "v22.23.5"
+  },
+  "acuityDistribution": {
+    "1": 18,
+    "2": 97,
+    "3": 90,
+    "4": 2,
+    "null": 15
+  },
+  "reference": {
+    "prevalenceEsi12": 0.5555555555555556,
+    "note": "A method that flags a random share f of patients catches about f of the ESI 1-2 patients. Compare each method's flagged share with its sensitivity."
+  },
+  "methods": [
+    {
+      "id": "relay_critical_plus_elevated",
+      "label": "Relay (CRITICAL or ELEVATED = flag)",
+      "describe": "Sensitive operating point. ROUTINE = negative. INSUFFICIENT_DATA = abstain (human review).",
+      "postHoc": false,
+      "n": 207,
+      "nPos": 115,
+      "nNeg": 92,
+      "tp": 79,
+      "fn": 30,
+      "abstainedPositives": 6,
+      "fp": 37,
+      "tn": 54,
+      "abstainedNegatives": 1,
+      "sensitivityStrict": {
+        "p": 0.6869565217391305,
+        "lo": 0.5973204847243573,
+        "hi": 0.7645061068100859
+      },
+      "criticalUnderTriage": {
+        "p": 0.2608695652173913,
+        "lo": 0.18927463596711386,
+        "hi": 0.3479239097446451
+      },
+      "overTriage": {
+        "p": 0.40217391304347827,
+        "lo": 0.30784958724049183,
+        "hi": 0.5043402499124066
+      },
+      "abstention": {
+        "p": 0.033816425120772944,
+        "lo": 0.016475432849968545,
+        "hi": 0.06814482625827811
+      },
+      "ppv": {
+        "p": 0.6810344827586207,
+        "lo": 0.5915848539290425,
+        "hi": 0.7588781694024855
+      },
+      "flagged": {
+        "p": 0.5603864734299517,
+        "lo": 0.49228113293150805,
+        "hi": 0.6262913723653513
+      }
+    },
+    {
+      "id": "relay_critical_only",
+      "label": "Relay (CRITICAL only = flag)",
+      "describe": "Specific operating point. ELEVATED and ROUTINE = negative. INSUFFICIENT_DATA = abstain.",
+      "postHoc": false,
+      "n": 207,
+      "nPos": 115,
+      "nNeg": 92,
+      "tp": 16,
+      "fn": 93,
+      "abstainedPositives": 6,
+      "fp": 0,
+      "tn": 91,
+      "abstainedNegatives": 1,
+      "sensitivityStrict": {
+        "p": 0.1391304347826087,
+        "lo": 0.08748931399323864,
+        "hi": 0.21410121862632478
+      },
+      "criticalUnderTriage": {
+        "p": 0.808695652173913,
+        "lo": 0.7273005519406156,
+        "hi": 0.870134052686023
+      },
+      "overTriage": {
+        "p": 0,
+        "lo": 0,
+        "hi": 0.04008138989259148
+      },
+      "abstention": {
+        "p": 0.033816425120772944,
+        "lo": 0.016475432849968545,
+        "hi": 0.06814482625827811
+      },
+      "ppv": {
+        "p": 1,
+        "lo": 0.8063923170025951,
+        "hi": 1
+      },
+      "flagged": {
+        "p": 0.07729468599033816,
+        "lo": 0.048135091467698454,
+        "hi": 0.12185737145428685
+      }
+    },
+    {
+      "id": "relay_vitals_only",
+      "label": "Relay, vitals only (no complaint text)",
+      "describe": "Same as the sensitive operating point with chief-complaint matching switched off.",
+      "postHoc": false,
+      "n": 207,
+      "nPos": 115,
+      "nNeg": 92,
+      "tp": 53,
+      "fn": 54,
+      "abstainedPositives": 8,
+      "fp": 29,
+      "tn": 62,
+      "abstainedNegatives": 1,
+      "sensitivityStrict": {
+        "p": 0.4608695652173913,
+        "lo": 0.37250651067640655,
+        "hi": 0.551762342258245
+      },
+      "criticalUnderTriage": {
+        "p": 0.46956521739130436,
+        "lo": 0.38081558958686257,
+        "hi": 0.5602824071400887
+      },
+      "overTriage": {
+        "p": 0.31521739130434784,
+        "lo": 0.2293143685922034,
+        "hi": 0.4159331015854935
+      },
+      "abstention": {
+        "p": 0.043478260869565216,
+        "lo": 0.023040045570312695,
+        "hi": 0.08055181438543144
+      },
+      "ppv": {
+        "p": 0.6463414634146342,
+        "lo": 0.5384408657581387,
+        "hi": 0.741144317354696
+      },
+      "flagged": {
+        "p": 0.3961352657004831,
+        "lo": 0.3319826333902641,
+        "hi": 0.46407265749913784
+      }
+    },
+    {
+      "id": "baseline_news2_ge5",
+      "label": "Baseline: NEWS2 >= 5",
+      "describe": "Standard early-warning score (RCP 2017, SpO2 scale 1, assumes room air and alert). Missing values score 0.",
+      "postHoc": false,
+      "n": 207,
+      "nPos": 115,
+      "nNeg": 92,
+      "tp": 12,
+      "fn": 103,
+      "abstainedPositives": 0,
+      "fp": 0,
+      "tn": 92,
+      "abstainedNegatives": 0,
+      "sensitivityStrict": {
+        "p": 0.10434782608695652,
+        "lo": 0.060705034162938216,
+        "hi": 0.17356892328742646
+      },
+      "criticalUnderTriage": {
+        "p": 0.8956521739130435,
+        "lo": 0.8264310767125737,
+        "hi": 0.9392949658370618
+      },
+      "overTriage": {
+        "p": 0,
+        "lo": 0,
+        "hi": 0.04008138989259148
+      },
+      "abstention": {
+        "p": 0,
+        "lo": 1.734723475976807e-18,
+        "hi": 0.018219656142005478
+      },
+      "ppv": {
+        "p": 1,
+        "lo": 0.7575059904469021,
+        "hi": 1
+      },
+      "flagged": {
+        "p": 0.057971014492753624,
+        "lo": 0.0334694005481824,
+        "hi": 0.09857986067880795
+      }
+    },
+    {
+      "id": "baseline_shock_index_ge1",
+      "label": "Baseline: Shock Index >= 1.0",
+      "describe": "HR/SBP >= 1.0. Missing HR or SBP counts as negative.",
+      "postHoc": false,
+      "n": 207,
+      "nPos": 115,
+      "nNeg": 92,
+      "tp": 16,
+      "fn": 99,
+      "abstainedPositives": 0,
+      "fp": 3,
+      "tn": 89,
+      "abstainedNegatives": 0,
+      "sensitivityStrict": {
+        "p": 0.1391304347826087,
+        "lo": 0.08748931399323864,
+        "hi": 0.21410121862632478
+      },
+      "criticalUnderTriage": {
+        "p": 0.8608695652173913,
+        "lo": 0.7858987813736754,
+        "hi": 0.9125106860067614
+      },
+      "overTriage": {
+        "p": 0.03260869565217391,
+        "lo": 0.01115117732423098,
+        "hi": 0.09153360018406106
+      },
+      "abstention": {
+        "p": 0,
+        "lo": 1.734723475976807e-18,
+        "hi": 0.018219656142005478
+      },
+      "ppv": {
+        "p": 0.8421052631578947,
+        "lo": 0.6243452453548595,
+        "hi": 0.9447952840464915
+      },
+      "flagged": {
+        "p": 0.09178743961352658,
+        "lo": 0.05954934160875549,
+        "hi": 0.13890052258447602
+      }
+    },
+    {
+      "id": "baseline_news2_ge3",
+      "label": "Baseline: NEWS2 >= 3 (post hoc)",
+      "describe": "Lower NEWS2 threshold, added after seeing the first results to compare methods that flag more patients.",
+      "postHoc": true,
+      "n": 207,
+      "nPos": 115,
+      "nNeg": 92,
+      "tp": 33,
+      "fn": 82,
+      "abstainedPositives": 0,
+      "fp": 9,
+      "tn": 83,
+      "abstainedNegatives": 0,
+      "sensitivityStrict": {
+        "p": 0.28695652173913044,
+        "lo": 0.21222580549049086,
+        "hi": 0.37546017159816714
+      },
+      "criticalUnderTriage": {
+        "p": 0.7130434782608696,
+        "lo": 0.624539828401833,
+        "hi": 0.7877741945095093
+      },
+      "overTriage": {
+        "p": 0.09782608695652174,
+        "lo": 0.052323756835206625,
+        "hi": 0.17556779590448654
+      },
+      "abstention": {
+        "p": 0,
+        "lo": 1.734723475976807e-18,
+        "hi": 0.018219656142005478
+      },
+      "ppv": {
+        "p": 0.7857142857142857,
+        "lo": 0.6406015455808396,
+        "hi": 0.8829420018037826
+      },
+      "flagged": {
+        "p": 0.2028985507246377,
+        "lo": 0.1537590956015206,
+        "hi": 0.2628641783379319
+      }
+    },
+    {
+      "id": "baseline_news2_ge1",
+      "label": "Baseline: NEWS2 >= 1, any abnormal vital (post hoc)",
+      "describe": "Flags any patient with at least one abnormal NEWS2 component. Added after seeing the first results.",
+      "postHoc": true,
+      "n": 207,
+      "nPos": 115,
+      "nNeg": 92,
+      "tp": 83,
+      "fn": 32,
+      "abstainedPositives": 0,
+      "fp": 48,
+      "tn": 44,
+      "abstainedNegatives": 0,
+      "sensitivityStrict": {
+        "p": 0.7217391304347827,
+        "lo": 0.6336821151909268,
+        "hi": 0.7954610515127151
+      },
+      "criticalUnderTriage": {
+        "p": 0.2782608695652174,
+        "lo": 0.204538948487285,
+        "hi": 0.3663178848090733
+      },
+      "overTriage": {
+        "p": 0.5217391304347826,
+        "lo": 0.4208569732507782,
+        "hi": 0.6208786184930221
+      },
+      "abstention": {
+        "p": 0,
+        "lo": 1.734723475976807e-18,
+        "hi": 0.018219656142005478
+      },
+      "ppv": {
+        "p": 0.6335877862595419,
+        "lo": 0.5483679180319078,
+        "hi": 0.7111961677498345
+      },
+      "flagged": {
+        "p": 0.6328502415458938,
+        "lo": 0.5653205347119818,
+        "hi": 0.6955389769411084
+      }
+    },
+    {
+      "id": "baseline_danger_zone",
+      "label": "Baseline: ESI danger-zone vital (post hoc)",
+      "describe": "HR > 100 or RR > 20 or SpO2 < 92 (adult ESI v4 danger-zone vitals). Added after seeing the first results.",
+      "postHoc": true,
+      "n": 207,
+      "nPos": 115,
+      "nNeg": 92,
+      "tp": 46,
+      "fn": 69,
+      "abstainedPositives": 0,
+      "fp": 27,
+      "tn": 65,
+      "abstainedNegatives": 0,
+      "sensitivityStrict": {
+        "p": 0.4,
+        "lo": 0.3150946660979488,
+        "hi": 0.4913701802906051
+      },
+      "criticalUnderTriage": {
+        "p": 0.6,
+        "lo": 0.5086298197093949,
+        "hi": 0.6849053339020513
+      },
+      "overTriage": {
+        "p": 0.29347826086956524,
+        "lo": 0.2102171665372432,
+        "hi": 0.3932947118966533
+      },
+      "abstention": {
+        "p": 0,
+        "lo": 1.734723475976807e-18,
+        "hi": 0.018219656142005478
+      },
+      "ppv": {
+        "p": 0.6301369863013698,
+        "lo": 0.5154938507893108,
+        "hi": 0.7317685031093968
+      },
+      "flagged": {
+        "p": 0.3526570048309179,
+        "lo": 0.2907925481169403,
+        "hi": 0.41989053895872314
+      }
+    }
+  ],
+  "confusionNurseEsiByRelayLevel": {
+    "ESI 1": {
+      "CRITICAL": 8,
+      "ELEVATED": 6,
+      "ROUTINE": 0,
+      "INSUFFICIENT_DATA": 4,
+      "OUT_OF_SCOPE": 0
+    },
+    "ESI 2": {
+      "CRITICAL": 8,
+      "ELEVATED": 57,
+      "ROUTINE": 30,
+      "INSUFFICIENT_DATA": 2,
+      "OUT_OF_SCOPE": 0
+    },
+    "ESI 3": {
+      "CRITICAL": 0,
+      "ELEVATED": 36,
+      "ROUTINE": 53,
+      "INSUFFICIENT_DATA": 1,
+      "OUT_OF_SCOPE": 0
+    },
+    "ESI 4": {
+      "CRITICAL": 0,
+      "ELEVATED": 1,
+      "ROUTINE": 1,
+      "INSUFFICIENT_DATA": 0,
+      "OUT_OF_SCOPE": 0
+    },
+    "ESI 5": {
+      "CRITICAL": 0,
+      "ELEVATED": 0,
+      "ROUTINE": 0,
+      "INSUFFICIENT_DATA": 0,
+      "OUT_OF_SCOPE": 0
+    }
+  },
+  "dataQuality": {
+    "missingCounts": {
+      "hr": 9,
+      "rr": 8,
+      "spo2": 9,
+      "sbp": 8,
+      "dbp": 8,
+      "tempC": 11
+    },
+    "implausibleCounts": {
+      "hr": 0,
+      "rr": 0,
+      "spo2": 0,
+      "sbp": 0,
+      "dbp": 1,
+      "tempC": 1
+    },
+    "completeCoreCases": 197
+  },
+  "stress": {
+    "description": "Each complete case is perturbed one core vital at a time (HR, RR, SpO2, SBP). 'drop' deletes the value. 'garbage' replaces it with 0, -1, 999, NaN or 9999. Baselines receive the same perturbed values; Relay discards implausible values as missing.",
+    "drop": {
+      "trials": 788,
+      "relayAlarmedToRoutine": 0,
+      "relayRefusedOrAlarmed": 788,
+      "news2AlarmedToNegative": 22,
+      "siAlarmedToNegative": 36,
+      "alarmedTrials": 452
+    },
+    "garbage": {
+      "trials": 788,
+      "relayAlarmedToRoutine": 0,
+      "relayRefusedOrAlarmed": 788,
+      "news2AlarmedToNegative": 1,
+      "siAlarmedToNegative": 28,
+      "alarmedTrials": 452
+    }
+  },
+  "failures": {
+    "relayMissedHighAcuity": [
+      {
+        "stayId": "39169528",
+        "nurseEsi": 2,
+        "complaint": "Psych eval",
+        "vitals": {
+          "hr": 95,
+          "rr": 18,
+          "spo2": 99,
+          "sbp": 149,
+          "dbp": 74,
+          "tempC": 36.7
+        },
+        "relayLevel": "ROUTINE",
+        "relayReasons": [],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "39621946",
+        "nurseEsi": 2,
+        "complaint": "Fever, Neutropenia",
+        "vitals": {
+          "hr": 57,
+          "rr": 18,
+          "spo2": 99,
+          "sbp": 161,
+          "dbp": 68,
+          "tempC": 36.8
+        },
+        "relayLevel": "ROUTINE",
+        "relayReasons": [],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "32891808",
+        "nurseEsi": 2,
+        "complaint": "S/P FALL",
+        "vitals": {
+          "hr": 81,
+          "rr": 18,
+          "spo2": 99,
+          "sbp": 161,
+          "dbp": 55,
+          "tempC": 36.1
+        },
+        "relayLevel": "ROUTINE",
+        "relayReasons": [],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "30094124",
+        "nurseEsi": 2,
+        "complaint": "Fatigue, s/p Fall",
+        "vitals": {
+          "hr": 80,
+          "rr": 18,
+          "spo2": 99,
+          "sbp": 138,
+          "dbp": 78,
+          "tempC": 36.3
+        },
+        "relayLevel": "ROUTINE",
+        "relayReasons": [],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "33347721",
+        "nurseEsi": 2,
+        "complaint": "ELEVATED INR",
+        "vitals": {
+          "hr": 43,
+          "rr": 16,
+          "spo2": 99,
+          "sbp": 140,
+          "dbp": 100,
+          "tempC": 36.3
+        },
+        "relayLevel": "ROUTINE",
+        "relayReasons": [],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "30804580",
+        "nurseEsi": 2,
+        "complaint": "Abd pain, N/V",
+        "vitals": {
+          "hr": 66,
+          "rr": 18,
+          "spo2": 99,
+          "sbp": 111,
+          "dbp": 68,
+          "tempC": 36.3
+        },
+        "relayLevel": "ROUTINE",
+        "relayReasons": [],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "37323830",
+        "nurseEsi": 2,
+        "complaint": "s/p Fall, SDH",
+        "vitals": {
+          "hr": 70,
+          "rr": 16,
+          "spo2": 99,
+          "sbp": 155,
+          "dbp": 86,
+          "tempC": 36.7
+        },
+        "relayLevel": "ROUTINE",
+        "relayReasons": [],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "39661025",
+        "nurseEsi": 2,
+        "complaint": "VOMITING BLOOD",
+        "vitals": {
+          "hr": 98,
+          "rr": 15,
+          "spo2": 99,
+          "sbp": 102,
+          "dbp": 59,
+          "tempC": 36.2
+        },
+        "relayLevel": "ROUTINE",
+        "relayReasons": [],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "39898790",
+        "nurseEsi": 2,
+        "complaint": "Weakness, Abnormal labs",
+        "vitals": {
+          "hr": 79,
+          "rr": 20,
+          "spo2": 99,
+          "sbp": 100,
+          "dbp": 58,
+          "tempC": 36.5
+        },
+        "relayLevel": "ROUTINE",
+        "relayReasons": [],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "34387871",
+        "nurseEsi": 2,
+        "complaint": "Leg weakness, Abnormal CT",
+        "vitals": {
+          "hr": 52,
+          "rr": 17,
+          "spo2": 99,
+          "sbp": 134,
+          "dbp": 57,
+          "tempC": 36.6
+        },
+        "relayLevel": "ROUTINE",
+        "relayReasons": [],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "34478228",
+        "nurseEsi": 2,
+        "complaint": "RIGHT EAR PAIN/DRAINAGE",
+        "vitals": {
+          "hr": 96,
+          "rr": 16,
+          "spo2": 94,
+          "sbp": 121,
+          "dbp": 65,
+          "tempC": 36.4
+        },
+        "relayLevel": "ROUTINE",
+        "relayReasons": [],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "39140069",
+        "nurseEsi": 2,
+        "complaint": "Epigastric pain",
+        "vitals": {
+          "hr": 80,
+          "rr": 18,
+          "spo2": 98,
+          "sbp": 158,
+          "dbp": 72,
+          "tempC": 37.4
+        },
+        "relayLevel": "ROUTINE",
+        "relayReasons": [],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      }
+    ],
+    "relayAbstainedOnHighAcuity": [
+      {
+        "stayId": "34558830",
+        "nurseEsi": 2,
+        "complaint": "Abd pain, LEAKING ASCITES",
+        "vitals": {},
+        "relayLevel": "INSUFFICIENT_DATA",
+        "relayReasons": [],
+        "relayMissing": [
+          "HR",
+          "RR",
+          "SpO2",
+          "SBP"
+        ],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "34820898",
+        "nurseEsi": 2,
+        "complaint": "Dizziness, Diplopia",
+        "vitals": {},
+        "relayLevel": "INSUFFICIENT_DATA",
+        "relayReasons": [],
+        "relayMissing": [
+          "HR",
+          "RR",
+          "SpO2",
+          "SBP"
+        ],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "39430108",
+        "nurseEsi": 1,
+        "complaint": "SDH/SAH",
+        "vitals": {},
+        "relayLevel": "INSUFFICIENT_DATA",
+        "relayReasons": [],
+        "relayMissing": [
+          "HR",
+          "RR",
+          "SpO2",
+          "SBP"
+        ],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "30272878",
+        "nurseEsi": 1,
+        "complaint": "Transfer",
+        "vitals": {},
+        "relayLevel": "INSUFFICIENT_DATA",
+        "relayReasons": [],
+        "relayMissing": [
+          "HR",
+          "RR",
+          "SpO2",
+          "SBP"
+        ],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "35224843",
+        "nurseEsi": 1,
+        "complaint": "ICH",
+        "vitals": {},
+        "relayLevel": "INSUFFICIENT_DATA",
+        "relayReasons": [],
+        "relayMissing": [
+          "HR",
+          "RR",
+          "SpO2",
+          "SBP"
+        ],
+        "dataQualityFlags": []
+      },
+      {
+        "stayId": "37036523",
+        "nurseEsi": 1,
+        "complaint": "HYPOTHERMIA",
+        "vitals": {},
+        "relayLevel": "INSUFFICIENT_DATA",
+        "relayReasons": [],
+        "relayMissing": [
+          "HR",
+          "RR",
+          "SpO2",
+          "SBP"
+        ],
+        "dataQualityFlags": []
+      }
+    ],
+    "baselineNews2CaughtRelayDidNot": [],
+    "relayFalseAlarmsOnLowAcuity": [
+      {
+        "stayId": "37321464",
+        "nurseEsi": 4,
+        "complaint": "Lower back pain, s/p Fall",
+        "vitals": {
+          "hr": 102,
+          "rr": 18,
+          "spo2": 98,
+          "sbp": 121,
+          "dbp": 79,
+          "tempC": 36.1
+        },
+        "relayLevel": "ELEVATED",
+        "relayReasons": [
+          "HR 102/min (>100)"
+        ],
+        "relayMissing": [],
+        "dataQualityFlags": []
+      }
+    ]
+  }
+}

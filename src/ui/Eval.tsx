@@ -46,7 +46,7 @@ export function EvalPanel() {
         <h2 className="text-lg font-bold">What was measured</h2>
         <p className="mt-1 text-sm text-slate-700">
           Can Relay flag patients that the ED triage nurse later assigned <b>ESI 1 or 2</b>, using only vitals and chief complaint? Reference standard: the nurse-assigned ESI in <b>{m.dataset}</b>.
-          {" "}{m.rowsEvaluated} stays evaluated ({sens.nPos} positives), {m.rowsExcludedNoAcuity} excluded for missing acuity. Rules were fixed before this data was opened and not tuned on it.
+          {" "}{m.rowsEvaluated} stays evaluated ({sens.nPos} positives = {pct({ p: d.reference.prevalenceEsi12, lo: null, hi: null })}), {m.rowsExcludedNoAcuity} excluded for missing acuity. This sample is very sick: ESI 1: {d.acuityDistribution["1"] ?? 0}, ESI 2: {d.acuityDistribution["2"] ?? 0}, ESI 3: {d.acuityDistribution["3"] ?? 0}, ESI 4: {d.acuityDistribution["4"] ?? 0}, ESI 5: {d.acuityDistribution["5"] ?? 0}, so "over-triage" here almost always means an ESI 3 patient. Rules were fixed before this data was opened and not tuned on it.
         </p>
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
@@ -69,18 +69,18 @@ export function EvalPanel() {
         <h2 className="text-lg font-bold">Comparison</h2>
         <table className="mt-2 w-full text-sm">
           <thead className="text-left text-xs text-slate-500">
-            <tr><th className="px-2 py-1">Method</th><th className="px-2 py-1 text-right">Sensitivity (strict)</th><th className="px-2 py-1 text-right">Confident misses</th><th className="px-2 py-1 text-right">Over-triage</th><th className="px-2 py-1 text-right">Abstains</th></tr>
+            <tr><th className="px-2 py-1">Method</th><th className="px-2 py-1 text-right">Sensitivity (strict)</th><th className="px-2 py-1 text-right">Confident misses</th><th className="px-2 py-1 text-right">Over-triage</th><th className="px-2 py-1 text-right">Abstains</th><th className="px-2 py-1 text-right">Share flagged</th></tr>
           </thead>
           <tbody>
             {d.methods.map((x: any) => (
               <tr key={x.id} className="border-t border-slate-100" title={x.describe}>
                 <td className="px-2 py-1.5 font-semibold">{x.label}</td>
-                <Cell c={x.sensitivityStrict} /><Cell c={x.criticalUnderTriage} /><Cell c={x.overTriage} /><Cell c={x.abstention} />
+                <Cell c={x.sensitivityStrict} /><Cell c={x.criticalUnderTriage} /><Cell c={x.overTriage} /><Cell c={x.abstention} /><Cell c={x.flagged} />
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-slate-500">Brackets are 95% Wilson intervals. Hover a row for its definition. Baselines treat missing values as normal; Relay abstains.</p>
+        <p className="mt-2 text-xs text-slate-500">Brackets are 95% Wilson intervals. Hover a row for its definition. Baselines treat missing values as normal; Relay abstains. "Post hoc" baselines were added after the first results to compare methods that flag more patients. Reading guide: a method that flagged a random {pct(sens.flagged)} of patients would catch about {pct(sens.flagged)} of ESI 1-2 patients, so compare "Sensitivity" with "Share flagged".</p>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white p-5">

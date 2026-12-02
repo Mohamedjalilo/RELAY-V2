@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { assess, cleanVitals, RULES_VERSION } from "../engine/rules";
-import { baselineNews2Ge5, baselineShockIndex } from "../engine/baselines";
+import { baselineNews2Ge5, baselineShockIndex, news2 } from "../engine/baselines";
 import type { Assessment, Vitals } from "../engine/types";
 import { loadTriage, type EdRow } from "./mimic";
 import { mulberry32, wilson } from "./stats";
@@ -36,6 +36,7 @@ interface Method {
   id: string;
   label: string;
   describe: string;
+  postHoc?: boolean; // added after the first results were seen, to make the comparison fairer
   predict: (r: EdRow, a: Assessment, a_noCC: Assessment) => Pred;
 }
 
@@ -70,6 +71,32 @@ const methods: Method[] = [
     describe: "HR/SBP >= 1.0. Missing HR or SBP counts as negative.",
     predict: (r) => (baselineShockIndex(cleanVitals(r.vitals).clean) ? "pos" : "neg"),
   },
+  // The three baselines below were added AFTER seeing the first results, because NEWS2 >= 5 and Shock Index >= 1.0 flag very few
+  // patients and so are not a fair comparison for a method that flags many. They are labelled post hoc in the output.
+  {
+    id: "baseline_news2_ge3",
+    label: "Baseline: NEWS2 >= 3 (post hoc)",
+    describe: "Lower NEWS2 threshold, added after seeing the first results to compare methods that flag more patients.",
+    postHoc: true,
+    predict: (r) => (news2(cleanVitals(r.vitals).clean) >= 3 ? "pos" : "neg"),
+  },
+  {
+    id: "baseline_news2_ge1",
+    label: "Baseline: NEWS2 >= 1, any abnormal vital (post hoc)",
+    describe: "Flags any patient with at least one abnormal NEWS2 component. Added after seeing the first results.",
+    postHoc: true,
+    predict: (r) => (news2(cleanVitals(r.vitals).clean) >= 1 ? "pos" : "neg"),
+  },
+  {
+    id: "baseline_danger_zone",
+    label: "Baseline: ESI danger-zone vital (post hoc)",
+    describe: "HR > 100 or RR > 20 or SpO2 < 92 (adult ESI v4 danger-zone vitals). Added after seeing the first results.",
+    postHoc: true,
+    predict: (r) => {
+      const v = cleanVitals(r.vitals).clean;
+      return (v.hr !== undefined && v.hr > 100) || (v.rr !== undefined && v.rr > 20) || (v.spo2 !== undefined && v.spo2 < 92) ? "pos" : "neg";
+    },
+  },
 ];
 
 const isPos = (r: EdRow) => r.acuity === 1 || r.acuity === 2;
@@ -100,7 +127,7 @@ const assessments = rows.map((r) => assess({ vitals: r.vitals, complaint: r.comp
 const assessmentsNoCC = rows.map((r) => assess({ vitals: r.vitals }, EVAL_OPTS));
 const results = methods.map((m) => {
   const preds = rows.map((r, i) => m.predict(r, assessments[i], assessmentsNoCC[i]));
-  return { id: m.id, label: m.label, describe: m.describe, ...metrics(preds), _preds: preds };
+  return { id: m.id, label: m.label, describe: m.describe, postHoc: m.postHoc === true, ...metrics(preds), _preds: preds };
 });
 
 // Confusion: nurse ESI x Relay level
@@ -209,6 +236,10 @@ const out = {
     node: process.version,
   },
   acuityDistribution: acuityDist,
+  reference: {
+    prevalenceEsi12: (results[0] as any).nPos / rows.length,
+    note: "A method that flags a random share f of patients catches about f of the ESI 1-2 patients. Compare each method's flagged share with its sensitivity.",
+  },
   methods: results.map(({ _preds, ...m }) => m),
   confusionNurseEsiByRelayLevel: confusion,
   dataQuality: { missingCounts, implausibleCounts, completeCoreCases: completeIdx.length },

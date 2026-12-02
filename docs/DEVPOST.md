@@ -11,9 +11,9 @@ Derived values: MAP = DBP + (SBP - DBP) / 3; Shock Index = HR / SBP.
 
 ## Evaluation
 - Metric: sensitivity for nurse-assigned ESI 1-2 (abstentions counted as misses), confident misses, over-triage of ESI 3-5, abstention rate, 95% Wilson intervals.
-- Measurement: `npm run eval` on MIMIC-IV-ED Demo v2.2 `triage.csv` (_N_ stays), compared with NEWS2 >= 5 and Shock Index >= 1.0. Rules were frozen (commit `0625901`) before the data was opened.
+- Measurement: `npm run eval` on MIMIC-IV-ED Demo v2.2 `triage.csv` (222 stays, 207 with a nurse-assigned ESI), compared with NEWS2 >= 5 and Shock Index >= 1.0. Rules were frozen (commit `0625901`) before the data was opened.
 - Stress test: seeded removal or corruption of one core vital per case; count alarmed cases that become reassuring.
-- Result: _fill in_.
+- Result: see the table in README.md. At the sensitive setting Relay flagged 56% of stays and caught 68.7% (95% CI 60-76) of ESI 1-2 patients, with 26% confident misses and 3.4% abstentions; the simple baseline 'any abnormal NEWS2 component' caught 72.2% while flagging 63%, so accuracy is not shown to be better. Relay's difference is abstention: 0 of 788 corrupted-vital trials turned an alarm into ROUTINE, against 22 (NEWS2 >= 5) and 36 (Shock Index >= 1.0) when a value was removed.
 - When it stops being useful: tiny sample; ED rather than ambulance vitals; adults only; one US hospital; nurse judgement as reference; Relay does not predict ESI.
 
 ## Who benefits, and who could be harmed

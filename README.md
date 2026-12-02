@@ -43,11 +43,32 @@ Requires Node 22. No environment variables, no API keys.
 - **Stress test:** each complete case loses or corrupts one core vital (seed `20261204`); we count alarmed cases that end up reassuring.
 - **Reproducibility:** fixed seed, rules version and dataset SHA-256 are written into `evaluation_results.json`. The rules were frozen (commit `0625901`) before the data was opened and were not tuned on it.
 
-Results: see the **Evaluation & limits** tab and `public/evaluation_results.json`. _Numbers are filled in after the evaluation run on the real data._
+**Sample:** MIMIC-IV-ED Demo v2.2 `triage.csv` has 222 ED stays from 100 patients. 207 have a nurse-assigned ESI: ESI 1 = 18, ESI 2 = 97, ESI 3 = 90, ESI 4 = 2, ESI 5 = 0. So 115 of 207 (55.6%) are ESI 1-2 and almost every "negative" is an ESI 3 patient. This is a very sick sample; it cannot tell us how Relay behaves on low-acuity patients.
+
+| Method | Sensitivity for ESI 1-2 (abstain = miss) | Confident misses | ESI 3-5 flagged | Abstained | Share of all stays flagged |
+|---|---|---|---|---|---|
+| **Relay, CRITICAL or ELEVATED** | 68.7% (60-76) | 26.1% (19-35) | 40.2% (31-50) | 3.4% | 56.0% |
+| Relay, CRITICAL only | 13.9% (9-21) | 80.9% (73-87) | 0.0% (0-4) | 3.4% | 7.7% |
+| Relay, vitals only (no complaint) | 46.1% (37-55) | 47.0% (38-56) | 31.5% (23-42) | 4.3% | 39.6% |
+| NEWS2 >= 5 | 10.4% (6-17) | 89.6% | 0.0% | 0% | 5.8% |
+| Shock Index >= 1.0 | 13.9% (9-21) | 86.1% | 3.3% | 0% | 9.2% |
+| NEWS2 >= 3 (post hoc) | 28.7% (21-38) | 71.3% | 9.8% | 0% | 20.3% |
+| NEWS2 >= 1, any abnormal vital (post hoc) | 72.2% (63-80) | 27.8% | 52.2% | 0% | 63.3% |
+| ESI danger-zone vital (post hoc) | 40.0% (32-49) | 60.0% | 29.3% | 0% | 35.3% |
+
+95% Wilson intervals in brackets. "Post hoc" baselines were added after seeing the first results, because NEWS2 >= 5 and Shock Index >= 1.0 flag very few patients and are not a fair comparison for a method that flags many.
+
+**What this means, honestly**
+- Vitals alone find few ESI 1-2 patients here: most of them look stable at the triage desk. Adding chief-complaint matching lifts Relay from 46% to 69%, but it also flags 56% of all patients. A method that flagged a random 56% would catch about 56%.
+- Relay's sensitive setting is **not shown to be more accurate** than "any abnormal vital" (72.2%); the difference is inside the intervals. Do not claim better accuracy.
+- Relay called ROUTINE on 30 of the 115 ESI 1-2 stays and abstained on 6. A ROUTINE label must never be read as safe.
+- **Where Relay does differ:** it refuses when data is missing instead of guessing. In the stress test (788 trials per perturbation on 197 complete stays, seed 20261204) Relay turned an alarmed case into ROUTINE 0 times when a vital was removed or corrupted, while NEWS2 >= 5 lost its flag 22 times (value removed) and 1 time (garbage), and Shock Index >= 1.0 lost it 36 and 28 times. Zero is by design and unit-tested; the evidence here is that the design works and that simple scores do fail this way.
+
+Full numbers, the nurse-ESI by Relay-level table and the failure cases: the **Evaluation** tab and `public/evaluation_results.json`.
 
 ### What the evaluation cannot tell you
 
-100 patients is tiny and the intervals are wide. Vitals are ED triage values, not ambulance values. The reference is a nurse's
+207 labelled stays from 100 patients is small and the intervals are wide, and the sample is mostly ESI 1-3. Vitals are ED triage values, not ambulance values. The reference is a nurse's
 judgement. Adults only. One US hospital. No consciousness field in the dataset. Relay does not predict ESI levels and must not
 be read as an ESI calculator.
 

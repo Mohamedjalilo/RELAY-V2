@@ -1,6 +1,6 @@
 # Data
 
-`triage.csv` is the file `triage.csv` from **MIMIC-IV-ED Demo v2.2** (100 emergency department patients), copied unmodified.
+`triage.csv` is the file `triage.csv` from **MIMIC-IV-ED Demo v2.2** (222 ED stays from 100 patients), decompressed from `ed/triage.csv.gz` without other changes. The ODbL license text is in `LICENSE-MIMIC-IV-ED-DEMO.txt`.
 
 - Source: https://physionet.org/content/mimic-iv-ed-demo/2.2/
 - Authors: Johnson A, Bulgarelli L, Pollard T, Celi LA, Mark R, Horng S. Released by the MIT Laboratory for Computational Physiology.
