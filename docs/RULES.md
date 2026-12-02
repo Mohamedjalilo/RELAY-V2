@@ -1,8 +1,8 @@
 # Relay rules, version 2.0.0
 
 Source of truth: `src/engine/rules.ts`. This page explains where each threshold comes from and how sure we are.
-**These thresholds were fixed before the MIMIC-IV-ED Demo data was opened and were not tuned on it.** The git tag
-`rules-frozen-v2.0.0` marks the commit; the evaluation was run after that tag. Any later change to `rules.ts` must bump
+**These thresholds were fixed before the MIMIC-IV-ED Demo data was opened and were not tuned on it.** The commit
+`0625901` is the commit that froze them; the evaluation was run after it, and `git diff 0625901 HEAD -- src/engine/rules.ts` shows any later change. Any later change to `rules.ts` must bump
 `RULES_VERSION` and the results file records the version it was produced with.
 
 Relay is a screening aid. It does not compute an ESI level. ESI depends on life-saving-intervention and expected-resource

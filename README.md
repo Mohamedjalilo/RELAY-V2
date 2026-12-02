@@ -41,7 +41,7 @@ Requires Node 22. No environment variables, no API keys.
 - **Comparison:** NEWS2 >= 5 and Shock Index >= 1.0, plus Relay with and without complaint text.
 - **Metrics:** sensitivity (abstentions counted as misses), confident misses, over-triage (ESI 3-5 flagged), abstention rate, 95% Wilson intervals, a nurse-ESI by Relay-level table, and the list of failure cases.
 - **Stress test:** each complete case loses or corrupts one core vital (seed `20261204`); we count alarmed cases that end up reassuring.
-- **Reproducibility:** fixed seed, rules version and dataset SHA-256 are written into `evaluation_results.json`. The rules were frozen (git tag `rules-frozen-v2.0.0`) before the data was opened and were not tuned on it.
+- **Reproducibility:** fixed seed, rules version and dataset SHA-256 are written into `evaluation_results.json`. The rules were frozen (commit `0625901`) before the data was opened and were not tuned on it.
 
 Results: see the **Evaluation & limits** tab and `public/evaluation_results.json`. _Numbers are filled in after the evaluation run on the real data._
 

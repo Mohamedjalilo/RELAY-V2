@@ -11,7 +11,7 @@ Derived values: MAP = DBP + (SBP - DBP) / 3; Shock Index = HR / SBP.
 
 ## Evaluation
 - Metric: sensitivity for nurse-assigned ESI 1-2 (abstentions counted as misses), confident misses, over-triage of ESI 3-5, abstention rate, 95% Wilson intervals.
-- Measurement: `npm run eval` on MIMIC-IV-ED Demo v2.2 `triage.csv` (_N_ stays), compared with NEWS2 >= 5 and Shock Index >= 1.0. Rules were frozen (git tag `rules-frozen-v2.0.0`) before the data was opened.
+- Measurement: `npm run eval` on MIMIC-IV-ED Demo v2.2 `triage.csv` (_N_ stays), compared with NEWS2 >= 5 and Shock Index >= 1.0. Rules were frozen (commit `0625901`) before the data was opened.
 - Stress test: seeded removal or corruption of one core vital per case; count alarmed cases that become reassuring.
 - Result: _fill in_.
 - When it stops being useful: tiny sample; ED rather than ambulance vitals; adults only; one US hospital; nurse judgement as reference; Relay does not predict ESI.
