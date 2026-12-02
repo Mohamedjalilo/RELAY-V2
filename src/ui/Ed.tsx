@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Level } from "../engine/types";
 import { LEVEL_STYLE } from "./levels";
-import { store, useCases, type CaseRecord } from "./store";
+import { store, useCases, type CaseRecord, type TranscriptRecord } from "./store";
+import { sha256Hex } from "../engine/aifill";
 
 function useNow() {
   const [now, setNow] = useState(Date.now());
@@ -16,6 +17,21 @@ const mmss = (ms: number) => {
 function Badge({ level, small }: { level: Level; small?: boolean }) {
   const s = LEVEL_STYLE[level];
   return <span className={`rounded-md font-extrabold ${s.bg} ${s.text} ${small ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-sm"}`}>{s.label}</span>;
+}
+
+function Words({ t }: { t: TranscriptRecord }) {
+  const [ok, setOk] = useState<boolean | null>(null);
+  useEffect(() => { if (t.sha256) sha256Hex(t.text).then((h) => setOk(h === t.sha256)); }, [t]);
+  return (
+    <details className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm" open>
+      <summary className="cursor-pointer text-xs font-bold text-slate-700">🔒 Paramedic's original words (locked, not editable)</summary>
+      <p dir="auto" className="mt-1 whitespace-pre-wrap text-slate-800">{t.text}</p>
+      <div className="mt-1 text-[11px] text-slate-500">
+        {new Date(t.at).toLocaleTimeString()} · {t.by} · {t.source}
+        {t.sha256 && <> · <span className="font-mono" title={t.sha256}>SHA-256 {t.sha256.slice(0, 12)}…</span> {ok === true ? <b className="text-emerald-700">✓ unchanged since locking</b> : ok === false ? <b className="text-red-700">✗ text does not match its fingerprint</b> : null}</>}
+      </div>
+    </details>
+  );
 }
 
 function CardDetail({ rec }: { rec: CaseRecord }) {
@@ -62,6 +78,13 @@ function CardDetail({ rec }: { rec: CaseRecord }) {
         <Row k="B" l="Background" v={card.ambo.B} />
         <Row k="O" l="Other" v={card.ambo.O} />
       </dl>
+      {rec.edits && rec.edits.length > 0 && (
+        <div className="rounded-lg border border-violet-300 bg-violet-50 p-2 text-xs text-violet-900">
+          <div className="font-bold">✎ Changed by hand after automatic filling ({rec.edits.length})</div>
+          <ul className="mt-0.5 space-y-0.5">{rec.edits.map((e, i) => <li key={i}>{e.field}: {e.filledBy} filled "{e.from || "(empty)"}" → paramedic set "{e.to || "(empty)"}" · {new Date(e.at).toLocaleTimeString()}</li>)}</ul>
+        </div>
+      )}
+      {rec.transcript && <Words t={rec.transcript} />}
       <div className="text-[11px] text-slate-500">IMIST-AMBO handover{rec.paramedic ? `, sent by ${rec.paramedic}` : ""}. {card.redactionSummary}</div>
 
       <div className="rounded-lg bg-slate-50 p-3">

@@ -1,26 +1,37 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildCard, type HandoffForm } from "../engine/handoff";
 import { assess } from "../engine/rules";
-import { extractFromTranscript, SAMPLE_TRANSCRIPTS, type Extracted } from "../engine/extract";
+import { extractFromTranscript, SAMPLE_TRANSCRIPTS } from "../engine/extract";
 import { redact } from "../engine/redact";
+import {
+  compareValues, FIELD_LABEL, rulesToValues, sha256Hex, validateAiItems, VITAL_KEYS,
+  type Accepted, type CheckRow, type FieldValues, type FormKey, type Rejected,
+} from "../engine/aifill";
 import type { Avpu } from "../engine/types";
 import { LEVEL_STYLE } from "./levels";
 import { EMPTY_FORM, PRESETS } from "./presets";
-import { store } from "./store";
+import { store, type FieldEdit, type Provenance, type TranscriptRecord } from "./store";
 import { signIn } from "./auth";
 
 const num = (s: string): number | undefined => (s.trim() === "" ? undefined : Number(s));
 const show = (n: number | undefined) => (n === undefined || Number.isNaN(n) ? "" : String(n));
+const input = "w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 placeholder:text-slate-400";
+const isVital = (k: FormKey) => (VITAL_KEYS as readonly string[]).includes(k);
+const getVal = (f: HandoffForm, k: FormKey): unknown => (isVital(k) ? (f.vitals as any)[k] : (f as any)[k]);
+const str = (v: unknown) => (v === undefined || v === null || v === "" || v === "U" || (typeof v === "number" && Number.isNaN(v)) ? "" : String(v));
+const arabic = (s: string) => /[؀-ۿ]/.test(s);
 
-function Field({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
+type Src = "AI" | "rules";
+interface Fill { src: Src; orig: string; quote: string }
+
+function Field({ label, children, wide, badge }: { label: string; children: React.ReactNode; wide?: boolean; badge?: React.ReactNode }) {
   return (
     <label className={`block text-xs font-semibold text-slate-600 ${wide ? "col-span-2" : ""}`}>
-      {label}
+      <span className="flex items-center gap-1">{label}{badge}</span>
       <div className="mt-1 font-normal">{children}</div>
     </label>
   );
 }
-const input = "w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 placeholder:text-slate-400";
 
 export function EmsPanel() {
   const [form, setForm] = useState<HandoffForm>(EMPTY_FORM);
@@ -30,58 +41,107 @@ export function EmsPanel() {
   const [code, setCode] = useState("EMS001");
   const [pin, setPin] = useState("2580");
   const [loginErr, setLoginErr] = useState("");
-  const [listening, setListening] = useState(false);
+
   const [speechLang, setSpeechLang] = useState<"en-US" | "ar-EG">("en-US");
-  const [transcript, setTranscript] = useState("");
-  const [micMsg, setMicMsg] = useState("");
-  const [auto, setAuto] = useState<Set<string>>(new Set());
-  const [hits, setHits] = useState<Extracted["hits"]>([]);
+  const [text, setText] = useState(""); // editable until locked
+  const [draft, setDraft] = useState(""); // live words while recording (browser engine), shown grey
+  const [locked, setLocked] = useState<TranscriptRecord | null>(null);
+  const lockedRef = useRef(false);
+  const [fills, setFills] = useState<Partial<Record<FormKey, Fill>>>({});
+  const [editAt, setEditAt] = useState<Partial<Record<FormKey, number>>>({});
+  const [rejected, setRejected] = useState<Rejected[]>([]);
+  const [filledBy, setFilledBy] = useState("");
+  const [check, setCheck] = useState<{ rows: CheckRow[]; by: string } | null>(null);
+  const [listening, setListening] = useState(false);
+  const [busy, setBusy] = useState<"" | "transcribing" | "filling" | "checking">("");
+  const [msg, setMsg] = useState("");
   const recRef = useRef<any>(null);
-  const mediaRef = useRef<{ rec: MediaRecorder; stream: MediaStream; chunks: Blob[] } | null>(null);
-  const [serverStt, setServerStt] = useState(false);
-  const [transcribing, setTranscribing] = useState(false);
+  const mediaRef = useRef<MediaRecorder | null>(null);
+  const draftRef = useRef("");
+  const [serverAi, setServerAi] = useState(false);
 
-  const STT_URL = (import.meta.env.VITE_TRANSCRIBE_URL as string | undefined) ?? "/api/transcribe";
+  const API = (import.meta.env.VITE_TRANSCRIBE_URL as string | undefined) ?? "/api/transcribe";
   useEffect(() => {
-    // Cloud transcription is used only when the server reports it is configured. Otherwise we fall back to the browser's own engine.
-    fetch(STT_URL).then((r) => (r.ok ? r.json() : null)).then((j) => setServerStt(Boolean(j?.ok && j?.configured))).catch(() => setServerStt(false));
-  }, [STT_URL]);
-
-  const unauto = (k: string) => setAuto((a) => { if (!a.has(k)) return a; const n = new Set(a); n.delete(k); return n; });
-  const set = <K extends keyof HandoffForm>(k: K, v: HandoffForm[K]) => { setSentId(null); unauto(k as string); setForm((f) => ({ ...f, [k]: v })); };
-  const setV = (k: string, v: number | string | undefined) => { setSentId(null); unauto(k); setForm((f) => ({ ...f, vitals: { ...f.vitals, [k]: v } })); };
-
-  const fillFrom = (text: string) => {
-    const x = extractFromTranscript(text);
-    const keys = new Set<string>();
-    setSentId(null);
-    // A new transcript is a new patient: start from an empty form so nothing carries over from the previous one.
-    setForm(() => {
-      const v: HandoffForm["vitals"] = {};
-      const nf: HandoffForm = { ...EMPTY_FORM, vitals: v };
-      for (const k of ["hr", "rr", "spo2", "sbp", "dbp", "tempC", "gcs", "avpu"] as const) if (x[k] !== undefined) { (v as any)[k] = x[k]; keys.add(k); }
-      if (x.ageYears !== undefined) { nf.ageYears = x.ageYears; keys.add("ageYears"); }
-      if (x.sex) { nf.sex = x.sex; keys.add("sex"); }
-      if (x.etaMinutes !== undefined) { nf.etaMinutes = x.etaMinutes; keys.add("etaMinutes"); }
-      if (x.allergies) { nf.allergies = x.allergies; keys.add("allergies"); }
-      if (x.medications) { nf.medications = x.medications; keys.add("medications"); }
-      if (x.complaint) { nf.complaint = x.complaint; keys.add("complaint"); }
-      return nf;
-    });
-    setAuto(keys);
-    setHits(x.hits);
-  };
-  const tag = (k: string) => (auto.has(k) ? " !border-amber-500 !bg-amber-50" : "");
-
-  const live = useMemo(() => assess({ ageYears: form.ageYears, sex: form.sex, vitals: form.vitals, complaint: redact(form.complaint + " " + form.findings).text }), [form]);
-  const st = LEVEL_STYLE[live.level];
-  const hasName = /\bname\b|اسم/i.test(form.complaint + form.findings + form.other);
-
+    // The AI is used only when the server reports it is configured. Otherwise the browser engine and fixed rules do everything.
+    fetch(API).then((r) => (r.ok ? r.json() : null)).then((j) => setServerAi(Boolean(j?.ok && j?.configured))).catch(() => setServerAi(false));
+  }, [API]);
   const SR = (globalThis as any).SpeechRecognition || (globalThis as any).webkitSpeechRecognition;
+  const lang = (s?: string): "en" | "ar" => (s ? (arabic(s) ? "ar" : "en") : speechLang === "ar-EG" ? "ar" : "en");
+
+  // ---------- filling ----------
+  const applyFill = (values: FieldValues, accepted: Accepted[], src: Src) => {
+    const nf: HandoffForm = { ...EMPTY_FORM, etaMinutes: undefined, vitals: {} };
+    for (const [k, v] of Object.entries(values) as [FormKey, any][]) {
+      if (isVital(k)) (nf.vitals as any)[k] = v; else (nf as any)[k] = v;
+    }
+    const f: Partial<Record<FormKey, Fill>> = {};
+    for (const a of accepted) f[a.key] = { src, orig: str(a.value), quote: a.quote };
+    setForm(nf); setFills(f); setEditAt({}); setSentId(null); setCheck(null);
+  };
+  const fillByRules = (t: string) => {
+    const { values, accepted } = rulesToValues(extractFromTranscript(t));
+    applyFill(values, accepted, "rules");
+  };
+  const post = async (body: object) => {
+    const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    return r.json();
+  };
+  const lock = async (t: string, source: string, l: "en" | "ar") => {
+    lockedRef.current = true;
+    const rec: TranscriptRecord = { text: t, sha256: await sha256Hex(t), at: Date.now(), by: medic?.name ?? "Paramedic", source, lang: l };
+    setLocked(rec); setDraft("");
+    return rec;
+  };
+  /** Model proposals go through validateAiItems; if the model is unavailable the fixed rules fill instead. */
+  const fillByAi = async (t: string, l: "en" | "ar", items?: any[], model?: string) => {
+    if (!items) {
+      if (!serverAi) { fillByRules(t); setFilledBy("Fixed rules (AI not available here)"); return; }
+      setBusy("filling");
+      try {
+        const j = await post({ task: "text", transcript: t, lang: l });
+        if (!j.ok) throw new Error(j.error);
+        items = j.fields; model = j.model;
+      } catch (e: any) {
+        fillByRules(t); setFilledBy("Fixed rules (AI failed: " + String(e?.message ?? "error").slice(0, 80) + ")"); setBusy(""); return;
+      }
+      setBusy("");
+    }
+    const { values, accepted, rejected: rej } = validateAiItems(t, items ?? []);
+    applyFill(values, accepted, "AI"); setRejected(rej);
+    setFilledBy(`AI (Gemini ${model ?? ""}), each value checked against the transcript`);
+  };
+
+  const resetAll = () => {
+    lockedRef.current = false;
+    setLocked(null); setText(""); setDraft(""); draftRef.current = ""; setFills({}); setEditAt({}); setRejected([]); setFilledBy("");
+    setCheck(null); setMsg(""); setSentId(null); setForm(EMPTY_FORM);
+  };
+
+  // ---------- recording ----------
+  const startLiveDraft = () => {
+    if (!SR) return null;
+    try {
+      const sr = new SR();
+      sr.lang = speechLang; sr.interimResults = true; sr.continuous = true;
+      sr.onresult = (e: any) => {
+        if (lockedRef.current) return;
+        let t = "";
+        for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " ";
+        t = t.trim(); draftRef.current = t; setDraft(t);
+        fillByRules(t); setFilledBy("Live draft: fixed rules, will be replaced when you stop");
+      };
+      sr.onerror = (e: any) => { if (!serverAi) setMsg(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microphone is blocked here. Type or paste the handover, or use a sample." : `Dictation error: ${e.error}`); };
+      sr.start();
+      return sr;
+    } catch { return null; }
+  };
+
   const toggleMic = async () => {
-    setMicMsg("");
-    if (listening) { if (serverStt) mediaRef.current?.rec.stop(); else recRef.current?.stop(); return; }
-    if (serverStt) {
+    setMsg("");
+    if (listening) { mediaRef.current?.state === "recording" && mediaRef.current.stop(); recRef.current?.stop(); return; }
+    resetAll();
+    const l = lang();
+    if (serverAi) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
         const rec = new MediaRecorder(stream);
@@ -89,40 +149,111 @@ export function EmsPanel() {
         rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
         rec.onstop = async () => {
           stream.getTracks().forEach((t) => t.stop());
-          setListening(false); setTranscribing(true);
+          recRef.current?.stop();
+          setListening(false); setBusy("transcribing");
           try {
             const blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
             const b64 = await new Promise<string>((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1] ?? ""); fr.readAsDataURL(blob); });
-            const r = await fetch(STT_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ audio_b64: b64, mime_type: (rec.mimeType || "audio/webm").split(";")[0], lang: speechLang === "ar-EG" ? "ar" : "en" }) });
-            const j = await r.json();
-            if (j.ok) { setTranscript(j.transcript); if (j.transcript) fillFrom(j.transcript); else setMicMsg("No speech detected. Try again closer to the microphone."); }
-            else setMicMsg(j.error || "Transcription failed. Type or paste the transcript, or use a sample.");
-          } catch { setMicMsg("Transcription failed. Type or paste the transcript, or use a sample."); }
-          setTranscribing(false);
+            const j = await post({ task: "audio", audio_b64: b64, mime_type: (rec.mimeType || "audio/webm").split(";")[0], lang: l });
+            if (!j.ok) throw new Error(j.error || "AI failed");
+            if (!j.transcript) { setMsg("No speech detected. Try again closer to the microphone."); setBusy(""); return; }
+            await lock(j.transcript, `Gemini ${j.model} (audio)`, l);
+            setBusy("");
+            await fillByAi(j.transcript, l, j.fields, j.model);
+          } catch (e: any) {
+            setBusy("");
+            const d = draftRef.current;
+            if (d) { await lock(d, "Browser speech recognition (AI failed)", l); fillByRules(d); setFilledBy("Fixed rules (AI failed)"); }
+            setMsg(`AI could not process the recording${e?.message ? ": " + String(e.message).slice(0, 120) : ""}. ${d ? "Used the browser's draft and fixed rules instead." : "Type or paste the handover, or use a sample."}`);
+          }
         };
-        mediaRef.current = { rec, stream, chunks };
+        mediaRef.current = rec;
         rec.start(); setListening(true);
-        setTimeout(() => rec.state === "recording" && rec.stop(), 55000); // keep clips short
-      } catch { setMicMsg("Microphone is blocked or missing. Type or paste the transcript, or use a sample."); }
+        recRef.current = startLiveDraft();
+        setTimeout(() => rec.state === "recording" && rec.stop(), 55000); // keep clips under the server limit
+      } catch { setMsg("Microphone is blocked or missing. Type or paste the handover, or use a sample."); }
       return;
     }
-    try {
-      const rec = new SR();
-      rec.lang = speechLang; rec.interimResults = false; rec.continuous = true;
-      rec.onresult = (e: any) => {
-        let t = "";
-        for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " ";
-        setTranscript(t.trim());
-      };
-      rec.onend = () => setListening(false);
-      rec.onerror = (e: any) => { setListening(false); setMicMsg(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microphone is blocked here. Type or paste the transcript, or use a sample." : `Dictation error: ${e.error}`); };
-      recRef.current = rec; setListening(true); rec.start();
-    } catch { setMicMsg("Dictation is not available here. Type or paste the transcript, or use a sample."); }
+    // No AI server: the browser's own engine writes the words and fixed rules fill the fields.
+    const sr = startLiveDraft();
+    if (!sr) { setMsg("Dictation is not available in this browser. Type or paste the handover, or use a sample."); return; }
+    sr.onend = async () => {
+      setListening(false);
+      const d = draftRef.current;
+      if (d) { await lock(d, "Browser speech recognition", l); fillByRules(d); setFilledBy("Fixed rules"); }
+    };
+    recRef.current = sr; setListening(true);
   };
+
+  const lockTyped = async (t: string, source = "Typed or pasted") => {
+    const tt = t.trim();
+    if (!tt) return;
+    const l = lang(tt);
+    await lock(tt, source, l);
+    await fillByAi(tt, l);
+  };
+  const sample = (k: "en" | "ar") => { resetAll(); setText(SAMPLE_TRANSCRIPTS[k]); void lockTyped(SAMPLE_TRANSCRIPTS[k], `Sample handover (${k === "en" ? "English" : "Arabic"})`); };
+
+  // ---------- double check ----------
+  const doubleCheck = async () => {
+    if (!locked) return;
+    const keys = Object.keys(FIELD_LABEL) as FormKey[];
+    const current = Object.fromEntries(keys.map((k) => [k, getVal(form, k)]));
+    setBusy("checking"); setCheck(null);
+    let values: FieldValues | null = null; let quotes: Partial<Record<FormKey, string>> = {}; let by = "";
+    if (serverAi) {
+      try {
+        const j = await post({ task: "verify", transcript: locked.text, lang: locked.lang });
+        if (!j.ok) throw new Error(j.error);
+        const v = validateAiItems(locked.text, j.fields);
+        values = v.values; quotes = Object.fromEntries(v.accepted.map((a) => [a.key, a.quote])); by = `Second read by Gemini ${j.model}`;
+      } catch (e: any) { by = `AI unavailable (${String(e?.message ?? "error").slice(0, 60)}); second read by fixed rules`; }
+    }
+    if (!values) {
+      const r = rulesToValues(extractFromTranscript(locked.text));
+      values = r.values; quotes = Object.fromEntries(r.accepted.map((a) => [a.key, a.quote])); by ||= "Second read by fixed rules (AI not available here)";
+    }
+    setCheck({ rows: compareValues(current, values, quotes, keys), by });
+    setBusy("");
+  };
+
+  // ---------- manual edits ----------
+  const touch = (k: FormKey) => { setSentId(null); if (fills[k]) setEditAt((e) => ({ ...e, [k]: Date.now() })); };
+  const set = <K extends keyof HandoffForm>(k: K, v: HandoffForm[K]) => { touch(k as FormKey); setForm((f) => ({ ...f, [k]: v })); };
+  const setV = (k: string, v: number | string | undefined) => { touch(k as FormKey); setForm((f) => ({ ...f, vitals: { ...f.vitals, [k]: v } })); };
+  const setAny = (k: FormKey, v: string) => {
+    const n = ["sex", "avpu", "complaint", "findings", "treatment", "allergies", "medications", "background"].includes(k) ? v : Number(v);
+    isVital(k) ? setV(k, n as any) : set(k as any, n as any);
+  };
+  const audited = (k: FormKey) => !!fills[k] && str(getVal(form, k)) !== fills[k]!.orig;
+  const tag = (k: FormKey) => (audited(k) ? " !border-violet-500 !bg-violet-50" : fills[k] ? " !border-amber-500 !bg-amber-50" : "");
+  const badge = (k: FormKey) => {
+    const f = fills[k];
+    if (!f) return null;
+    if (audited(k)) return <span title={`Filled by ${f.src}: "${f.orig || "(empty)"}". Changed by hand; the change is logged and shown to the hospital.`} className="rounded bg-violet-100 px-1 text-[10px] font-bold text-violet-800">✎ manually audited</span>;
+    return <span title={f.quote ? `From the words: "${f.quote}"` : `Filled by ${f.src}`} className="rounded bg-amber-100 px-1 text-[10px] font-bold text-amber-800">{f.src}</span>;
+  };
+
+  const live = useMemo(() => assess({ ageYears: form.ageYears, sex: form.sex, vitals: form.vitals, complaint: redact(form.complaint + " " + form.findings).text }), [form]);
+  const st = LEVEL_STYLE[live.level];
+  const hasName = /\bname\b|اسم/i.test(form.complaint + form.findings + form.other);
 
   const send = () => {
     const card = buildCard(form);
-    store.add({ id: card.id, card, paramedic: medic?.name, status: "incoming", audit: [{ at: Date.now(), actor: medic?.name ?? "Paramedic", action: "Reviewed and sent handover" }] });
+    const now = Date.now();
+    const by = medic?.name ?? "Paramedic";
+    const keys = Object.keys(FIELD_LABEL) as FormKey[];
+    const edits: FieldEdit[] = keys.filter(audited).map((k) => ({ at: editAt[k] ?? now, by, field: FIELD_LABEL[k], from: fills[k]!.orig, to: str(getVal(form, k)), filledBy: fills[k]!.src }));
+    const provenance: Record<string, Provenance> = {};
+    for (const k of keys) if (str(getVal(form, k))) provenance[k] = fills[k] && !audited(k) ? fills[k]!.src : "manual";
+    store.add({
+      id: card.id, card, paramedic: medic?.name, status: "incoming", transcript: locked ?? undefined, provenance, edits,
+      audit: [
+        ...(locked ? [{ at: locked.at, actor: by, action: `Original words locked (${locked.source})` }] : []),
+        ...edits.map((e) => ({ at: e.at, actor: by, action: `Changed ${e.field} by hand: ${e.filledBy} value "${e.from || "(empty)"}" → "${e.to || "(empty)"}"` })),
+        { at: now, actor: by, action: "Reviewed and sent handover" },
+      ],
+    });
     setSentId(card.id);
   };
 
@@ -134,13 +265,16 @@ export function EmsPanel() {
         </header>
         <form className="mx-auto max-w-sm space-y-3 p-6" onSubmit={(e) => { e.preventDefault(); const u = signIn(code, pin); if (u) { setMedic(u); setLoginErr(""); } else setLoginErr("Wrong code or PIN."); }}>
           <label className="block text-xs font-semibold text-slate-600">Paramedic code<input className={input + " mt-1"} value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" /></label>
-          <label className="block text-xs font-semibold text-slate-600">PIN<input className={input + " mt-1"} type="password" value={pin} onChange={(e) => setPin(e.target.value)} /></label>
+          <label className="block text-xs font-semibold text-slate-600">PIN<input className={input + " mt-1"} type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value)} /></label>
           {loginErr && <div className="text-xs font-semibold text-red-700">{loginErr}</div>}
           <button className="w-full rounded-lg bg-sky-700 py-2.5 text-sm font-bold text-white hover:bg-sky-800">Sign in</button>
           <p className="text-[11px] text-slate-500">Demo sign-in with the codes prefilled (EMS001 / 2580). Not real security: it only records who sent each handover.</p>
         </form>
       </section>
     );
+
+  const shown = locked ? locked.text : listening || busy === "transcribing" ? draft : text;
+  const checkIssues = check?.rows.filter((r) => r.status !== "match") ?? [];
 
   return (
     <section aria-label="Ambulance paramedic panel" className="rounded-2xl border border-slate-300 bg-white shadow-sm">
@@ -151,29 +285,89 @@ export function EmsPanel() {
       <div className="space-y-4 p-4">
         <div className="rounded-xl border border-sky-300 bg-sky-50 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-sm font-bold text-sky-900">🎙 Voice handover → fields</div>
-            <div className="flex items-center gap-1.5">
-              {(SR || serverStt) && (
+            <div className="text-sm font-bold text-sky-900">🎙 Voice handover → AI fills the form</div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(SR || serverAi) && (
                 <>
-                  <select aria-label="Dictation language" className="rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs" value={speechLang} onChange={(e) => setSpeechLang(e.target.value as any)}>
+                  <select aria-label="Dictation language" className="rounded-md border border-slate-300 bg-white px-1.5 py-1 text-xs" value={speechLang} onChange={(e) => setSpeechLang(e.target.value as any)} disabled={listening}>
                     <option value="en-US">English</option><option value="ar-EG">عربي (مصري)</option>
                   </select>
-                  <button type="button" onClick={toggleMic} aria-pressed={listening} className={`rounded-md px-3 py-1.5 text-xs font-bold ${listening ? "bg-red-600 text-white" : "bg-slate-800 text-white"}`}>{listening ? "■ Stop" : transcribing ? "Transcribing…" : "● Record"}</button>
+                  <button type="button" onClick={toggleMic} disabled={!!busy} aria-pressed={listening} className={`rounded-md px-3 py-1.5 text-xs font-bold disabled:opacity-50 ${listening ? "animate-pulse bg-red-600 text-white" : "bg-slate-800 text-white"}`}>
+                    {listening ? "■ Stop" : busy === "transcribing" ? "AI listening back…" : "● Record"}
+                  </button>
                 </>
               )}
-              <button type="button" onClick={() => { setTranscript(SAMPLE_TRANSCRIPTS.en); fillFrom(SAMPLE_TRANSCRIPTS.en); }} className="rounded-md border border-sky-400 bg-white px-2.5 py-1.5 text-xs font-semibold text-sky-900">Sample EN</button>
-              <button type="button" onClick={() => { setTranscript(SAMPLE_TRANSCRIPTS.ar); fillFrom(SAMPLE_TRANSCRIPTS.ar); }} className="rounded-md border border-sky-400 bg-white px-2.5 py-1.5 text-xs font-semibold text-sky-900">Sample عربي</button>
+              <button type="button" disabled={listening || !!busy} onClick={() => sample("en")} className="rounded-md border border-sky-400 bg-white px-2.5 py-1.5 text-xs font-semibold text-sky-900 disabled:opacity-50">Sample EN</button>
+              <button type="button" disabled={listening || !!busy} onClick={() => sample("ar")} className="rounded-md border border-sky-400 bg-white px-2.5 py-1.5 text-xs font-semibold text-sky-900 disabled:opacity-50">Sample عربي</button>
             </div>
           </div>
-          <textarea dir="auto" aria-label="Transcript" className={input + " mt-2 min-h-[64px]"} value={transcript} onChange={(e) => setTranscript(e.target.value)} placeholder="Speak, type or paste the radio handover. Example: Male 67 years old, BP 82 over 50, pulse 128, oxygen saturation 91…" />
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <button type="button" disabled={!transcript.trim()} onClick={() => fillFrom(transcript)} className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40">Fill fields from transcript</button>
-            <span className="text-[11px] text-slate-600">Fixed rules fill the fields (no language model decides anything). It fills only what was said. Check every amber field.{serverStt && " Recording is sent to Google Gemini for speech-to-text only."}</span>
+
+          <div className="relative mt-2">
+            <textarea
+              dir="auto" aria-label="Transcript" readOnly={!!locked || listening}
+              className={input + " min-h-[96px] text-[15px] leading-relaxed" + (locked ? " !bg-slate-50" : "") + (listening || busy === "transcribing" ? " italic !text-slate-500" : "")}
+              value={shown} onChange={(e) => setText(e.target.value)}
+              placeholder="Press Record and speak, or type or paste the radio handover. Example: Male 67 years old, BP 82 over 50, pulse 128, oxygen saturation 91…"
+            />
+            {listening && <span className="absolute right-2 top-2 rounded bg-red-100 px-1.5 text-[10px] font-bold text-red-700">● LIVE DRAFT</span>}
           </div>
-          {micMsg && <div className="mt-1 text-xs font-semibold text-red-700">{micMsg}</div>}
-          {hits.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1" aria-label="Fields filled from transcript">
-              {hits.map((h) => <span key={h.key} title={`from: "${h.snippet}"`} className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">{h.label} {h.value}</span>)}
+
+          {locked ? (
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+              <span className="font-bold text-slate-800">🔒 Original words locked</span>
+              <span>{new Date(locked.at).toLocaleTimeString()} · {locked.by} · {locked.source}</span>
+              {locked.sha256 && <span className="font-mono" title={locked.sha256}>SHA-256 {locked.sha256.slice(0, 12)}…</span>}
+              <span>These words cannot be edited. They travel with the handover.</span>
+            </div>
+          ) : (
+            !listening && !busy && (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <button type="button" disabled={!text.trim()} onClick={() => lockTyped(text)} className="rounded-md bg-sky-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40">Lock text and fill fields</button>
+                <span className="text-[11px] text-slate-600">Locking keeps the original words unchanged as a record.</span>
+              </div>
+            )
+          )}
+
+          {busy && <div className="mt-2 text-xs font-semibold text-sky-800" role="status">{busy === "transcribing" ? "AI is writing down the recording and filling the form…" : busy === "filling" ? "AI is filling the form…" : "Second read in progress…"}</div>}
+          {msg && <div className="mt-1 text-xs font-semibold text-red-700">{msg}</div>}
+
+          {filledBy && (
+            <div className="mt-2 text-[11px] text-slate-700">
+              <b>Filled by:</b> {filledBy}. The AI only fills fields; fixed rules decide the alert level. Amber = filled automatically, please check. Hover a field's tag to see the words it came from.
+              {serverAi && " Recordings and text go to Google Gemini for this step only."}
+            </div>
+          )}
+          {rejected.length > 0 && (
+            <details className="mt-1 text-[11px] text-violet-900">
+              <summary className="cursor-pointer font-semibold">{rejected.length} AI suggestion{rejected.length > 1 ? "s" : ""} not used (failed the checks)</summary>
+              <ul className="mt-1 space-y-0.5">{rejected.map((r, i) => <li key={i}>• {r.field} = "{r.value}": {r.reason}{r.quote ? ` (quote: "${r.quote}")` : ""}</li>)}</ul>
+            </details>
+          )}
+
+          {locked && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" disabled={!!busy} onClick={doubleCheck} className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">✓✓ Double check against the words</button>
+              <button type="button" disabled={!!busy} onClick={resetAll} className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">New handover</button>
+            </div>
+          )}
+          {check && (
+            <div className="mt-2 rounded-lg border border-emerald-300 bg-white p-2 text-xs" aria-live="polite">
+              <div className="font-bold text-emerald-900">{checkIssues.length === 0 ? "✓ Every field matches the second read." : `${checkIssues.length} field${checkIssues.length > 1 ? "s" : ""} to look at`}</div>
+              <div className="text-[11px] text-slate-500">{check.by}. A difference is a prompt to listen again, not proof of an error.</div>
+              {checkIssues.length > 0 && (
+                <ul className="mt-1 space-y-1">
+                  {checkIssues.map((r) => (
+                    <li key={r.key} className="flex flex-wrap items-center gap-1.5">
+                      <b>{FIELD_LABEL[r.key]}:</b>
+                      {r.status === "differs" && <span>form says <b>{r.form}</b>, second read says <b className="text-red-700">{r.reread}</b></span>}
+                      {r.status === "only_reread" && <span>empty in the form, the words say <b className="text-red-700">{r.reread}</b></span>}
+                      {r.status === "only_form" && <span className="text-slate-600">form has <b>{r.form}</b>, not found in the words (fine if you measured it yourself)</span>}
+                      {r.quote && <span className="text-slate-500">("{r.quote}")</span>}
+                      {r.status !== "only_form" && <button type="button" onClick={() => setAny(r.key, r.reread)} className="rounded border border-slate-300 px-1.5 py-0.5 text-[11px] font-semibold hover:bg-slate-50">Use {r.reread}</button>}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </div>
@@ -182,46 +376,44 @@ export function EmsPanel() {
           <div className="mb-1.5 text-xs font-semibold text-slate-600">Or load a scenario (one click)</div>
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.map((p) => (
-              <button key={p.id} title={p.hint} onClick={() => { setSentId(null); setForm(p.form); setAuto(new Set()); setHits([]); }}
+              <button key={p.id} title={p.hint} onClick={() => { resetAll(); setForm(p.form); }}
                 className="rounded-full border border-sky-300 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-900 hover:bg-sky-100">
                 {p.title}
               </button>
             ))}
-            <button onClick={() => { setSentId(null); setForm(EMPTY_FORM); setAuto(new Set()); setHits([]); setTranscript(""); }} className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">Clear</button>
+            <button onClick={resetAll} className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">Clear</button>
           </div>
         </div>
 
         <div className="grid grid-cols-4 gap-3">
-          <Field label="Age (years)"><input className={input + tag("ageYears")} inputMode="numeric" value={show(form.ageYears)} onChange={(e) => set("ageYears", num(e.target.value))} /></Field>
-          <Field label="Sex">
+          <Field label="Age (years)" badge={badge("ageYears")}><input className={input + tag("ageYears")} inputMode="numeric" value={show(form.ageYears)} onChange={(e) => set("ageYears", num(e.target.value))} /></Field>
+          <Field label="Sex" badge={badge("sex")}>
             <select className={input + tag("sex")} value={form.sex} onChange={(e) => set("sex", e.target.value as any)}>
               <option value="U">Not reported</option><option value="M">Male</option><option value="F">Female</option>
             </select>
           </Field>
-          <Field label="ETA (min)"><input className={input + tag("etaMinutes")} inputMode="numeric" value={show(form.etaMinutes)} onChange={(e) => set("etaMinutes", num(e.target.value))} /></Field>
-          <Field label="AVPU">
+          <Field label="ETA (min)" badge={badge("etaMinutes")}><input className={input + tag("etaMinutes")} inputMode="numeric" value={show(form.etaMinutes)} onChange={(e) => set("etaMinutes", num(e.target.value))} /></Field>
+          <Field label="AVPU" badge={badge("avpu")}>
             <select className={input + tag("avpu")} value={form.vitals.avpu ?? ""} onChange={(e) => setV("avpu", (e.target.value || undefined) as Avpu | undefined)}>
               <option value="">Not assessed</option><option value="A">A alert</option><option value="V">V voice</option><option value="P">P pain</option><option value="U">U unresponsive</option>
             </select>
           </Field>
           {([["hr", "HR /min"], ["rr", "RR /min"], ["spo2", "SpO2 %"], ["sbp", "SBP mmHg"], ["dbp", "DBP mmHg"], ["tempC", "Temp °C"], ["gcs", "GCS 3-15"]] as const).map(([k, l]) => (
-            <Field key={k} label={l}><input className={input + tag(k)} inputMode="decimal" value={show((form.vitals as any)[k])} onChange={(e) => setV(k, num(e.target.value))} /></Field>
+            <Field key={k} label={l} badge={badge(k)}><input className={input + tag(k)} inputMode="decimal" value={show((form.vitals as any)[k])} onChange={(e) => setV(k, num(e.target.value))} /></Field>
           ))}
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field wide label="Mechanism / complaint">
-            <div className="flex gap-2">
-              <textarea dir="auto" className={input + " min-h-[52px]" + tag("complaint")} value={form.complaint} onChange={(e) => set("complaint", e.target.value)} placeholder="What happened, in the paramedic's words" />
-            </div>
+          <Field wide label="Mechanism / complaint" badge={badge("complaint")}>
+            <textarea dir="auto" className={input + " min-h-[52px]" + tag("complaint")} value={form.complaint} onChange={(e) => set("complaint", e.target.value)} placeholder="What happened, in the paramedic's words" />
             <div className="mt-1 text-[11px] text-slate-500">Never type a name, national ID or phone number. IDs and phones are scrubbed; names cannot be.</div>
           </Field>
-          <Field wide label="Injuries / illness findings"><textarea className={input} rows={2} value={form.findings} onChange={(e) => set("findings", e.target.value)} /></Field>
-          <Field label="Treatment given"><textarea className={input} rows={2} value={form.treatment} onChange={(e) => set("treatment", e.target.value)} /></Field>
-          <Field label="Allergies"><textarea dir="auto" className={input + tag("allergies")} rows={2} value={form.allergies} onChange={(e) => set("allergies", e.target.value)} /></Field>
-          <Field label="Medications"><textarea dir="auto" className={input + tag("medications")} rows={2} value={form.medications} onChange={(e) => set("medications", e.target.value)} /></Field>
-          <Field label="Background"><textarea className={input} rows={2} value={form.background} onChange={(e) => set("background", e.target.value)} /></Field>
-          <Field wide label="Other"><input className={input} value={form.other} onChange={(e) => set("other", e.target.value)} /></Field>
+          <Field wide label="Injuries / illness findings" badge={badge("findings")}><textarea dir="auto" className={input + tag("findings")} rows={2} value={form.findings} onChange={(e) => set("findings", e.target.value)} /></Field>
+          <Field label="Treatment given" badge={badge("treatment")}><textarea dir="auto" className={input + tag("treatment")} rows={2} value={form.treatment} onChange={(e) => set("treatment", e.target.value)} /></Field>
+          <Field label="Allergies" badge={badge("allergies")}><textarea dir="auto" className={input + tag("allergies")} rows={2} value={form.allergies} onChange={(e) => set("allergies", e.target.value)} /></Field>
+          <Field label="Medications" badge={badge("medications")}><textarea dir="auto" className={input + tag("medications")} rows={2} value={form.medications} onChange={(e) => set("medications", e.target.value)} /></Field>
+          <Field label="Background" badge={badge("background")}><textarea dir="auto" className={input + tag("background")} rows={2} value={form.background} onChange={(e) => set("background", e.target.value)} /></Field>
+          <Field wide label="Other"><input dir="auto" className={input} value={form.other} onChange={(e) => set("other", e.target.value)} /></Field>
         </div>
         {hasName && <div className="text-xs font-semibold text-red-700">The text mentions a name. Remove it before sending.</div>}
 
@@ -237,7 +429,7 @@ export function EmsPanel() {
           </ul>
         </div>
 
-        <button onClick={send} className="w-full rounded-lg bg-sky-700 py-2.5 text-sm font-bold text-white hover:bg-sky-800">
+        <button onClick={send} disabled={listening || !!busy} className="w-full rounded-lg bg-sky-700 py-2.5 text-sm font-bold text-white hover:bg-sky-800 disabled:opacity-50">
           I reviewed this. Send handover to the ED
         </button>
         {sentId && <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900" role="status">Sent as {sentId}. It now appears on the hospital screen.</div>}

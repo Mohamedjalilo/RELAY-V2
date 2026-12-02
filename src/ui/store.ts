@@ -3,6 +3,11 @@ import type { HandoffCard } from "../engine/handoff";
 import type { Level } from "../engine/types";
 
 export interface AuditEntry { at: number; actor: string; action: string }
+/** The paramedic's original words, locked when recording stops (or when typed text is locked). Never edited afterwards. */
+export interface TranscriptRecord { text: string; sha256: string; at: number; by: string; source: string; lang: "en" | "ar" }
+/** A field the paramedic changed by hand after it was filled automatically. */
+export interface FieldEdit { at: number; by: string; field: string; from: string; to: string; filledBy: "AI" | "rules" }
+export type Provenance = "AI" | "rules" | "manual";
 export interface CaseRecord {
   id: string;
   card: HandoffCard;
@@ -11,6 +16,9 @@ export interface CaseRecord {
   overrideLevel?: Level;
   note?: string;
   audit: AuditEntry[];
+  transcript?: TranscriptRecord;
+  provenance?: Record<string, Provenance>;
+  edits?: FieldEdit[];
 }
 
 const KEY = "relay.v2.cases";

@@ -4,7 +4,7 @@
 
 Research prototype for the *AI for Medicine* student hackathon. Not a medical device. Not clinical advice.
 
-Live demo: **https://relay-v2-eight.vercel.app** (with cloud speech-to-text) · mirror without cloud speech: https://mohamedjalilo.github.io/RELAY-V2/
+Live demo: **https://relay-v2-eight.vercel.app** (with AI speech-to-text and AI form filling) · mirror without the AI server (fixed rules only): https://mohamedjalilo.github.io/RELAY-V2/
 No install and no API key needed by the viewer. The demo paramedic (EMS001) is signed in automatically.
 
 ## For reviewers: where to look
@@ -13,13 +13,14 @@ No install and no API key needed by the viewer. The demo paramedic (EMS001) is s
 |---|---|
 | Triage rules v2.1.1 (what raises or blocks a call) | `src/engine/rules.ts` |
 | Frozen first version for comparison | `src/engine/rules_v2_0.ts` |
-| Transcript to form fields (no language model) | `src/engine/extract.ts`, `src/engine/numberwords.ts` |
+| Transcript to form fields: AI proposals and the checks that accept or reject them | `src/engine/aifill.ts`, `tests/aifill.test.ts` |
+| Transcript to form fields: fixed-rule fallback (no language model) | `src/engine/extract.ts`, `src/engine/numberwords.ts` |
 | ID / phone scrubbing | `src/engine/redact.ts` |
 | IMIST-AMBO handover card | `src/engine/handoff.ts` |
 | Baselines (NEWS2, Shock Index) | `src/engine/baselines.ts` |
 | MIMIC evaluation | `src/eval/evaluate.ts` → `public/evaluation_results.json` |
 | ESI handbook evaluation | `src/eval/evaluate_esi.ts`, `src/eval/esiHandbook.ts` → `public/esi_ch9_results.json`, `public/esi_ch10_results.json` |
-| Optional Gemini speech-to-text proxy | `api/transcribe.ts` |
+| Gemini proxy: speech-to-text, field proposals, second read (prompts are in this file) | `api/transcribe.ts` |
 | Screens | `src/ui/Ems.tsx` (ambulance), `src/ui/Ed.tsx` (hospital), `src/ui/Eval.tsx` |
 | Tests (53) | `tests/` |
 | Threshold sources and freeze commits | `docs/RULES.md` |
@@ -37,11 +38,11 @@ is missing or garbled they silently count it as normal. Relay returns **INSUFFIC
 
 Two linked screens (one page, split, or two browser windows that sync live):
 
-1. **Ambulance:** the paramedic speaks, types or pastes the radio report. Fixed rules (English and Egyptian Arabic, no language model) fill the form fields, highlighted for checking. Relay builds an **IMIST-AMBO** handover card, scrubs national IDs and phone numbers from free text, and shows a rules-based result with the exact rules that fired.
+1. **Ambulance:** the paramedic speaks, types or pastes the radio report. When the paramedic stops recording, one Gemini call writes down the words and **proposes** form fields, each with a quote copied from the words. Relay accepts a proposal only if the quote is really in the words, the number is in the quote and the value is plausible; the rest are listed as rejected. The original words are then **locked** (time, paramedic, SHA-256 fingerprint) and travel to the hospital. Fields changed by hand are marked "manually audited" and logged. A "Double check" button runs an independent second read. Without the AI server, fixed rules (English and Egyptian Arabic) fill the fields instead. Relay builds an **IMIST-AMBO** handover card, scrubs national IDs and phone numbers from free text, and shows a rules-based result with the exact rules that fired.
 2. **Hospital:** the ED board receives the card with a countdown to arrival. A clinician confirms or overrides (a written reason is required for an override). Every action is logged.
 
 Outcomes: `CRITICAL`, `ELEVATED`, `ROUTINE` (shown as **NO HIGH-ACUITY SIGNAL** in the app), `INSUFFICIENT DATA`, `OUT OF SCOPE (under 18)`. The code and result files use `ROUTINE`.
-No language model is used in any decision. Rules and sources: [`docs/RULES.md`](docs/RULES.md).
+The language model only writes down words and proposes field values. It never sets the alert level: the fixed rules do. Rules and sources: [`docs/RULES.md`](docs/RULES.md).
 
 ## Run it
 
@@ -136,14 +137,19 @@ Full text in `docs/DEVPOST.md`. In short: ED teams and paramedics may gain a fas
 comes from over-trust of a ROUTINE label, alarm fatigue, wrong handling of groups the thresholds do not model, free-text privacy
 leaks, and automation bias.
 
-## Optional cloud speech-to-text (Vercel only)
+## AI speech-to-text and form filling (Vercel only)
 
-`api/transcribe.ts` is a small Vercel Function that sends recorded audio to Google Gemini **for speech-to-text only** (temperature 0, "transcribe exactly as spoken"). It makes no clinical decision: the transcript goes back to the browser where fixed rules fill the form and the paramedic checks every field. The key is the `GEMINI_API_KEY` environment variable on the server and never reaches the browser. Without it (for example on GitHub Pages) the app falls back to the browser's own dictation, and the sample transcripts always work. Limits: about 60 s of audio per request, 12 requests per minute per IP (best effort).
-Transcription accuracy has not been measured; that is why every filled field is highlighted for confirmation.
+`api/transcribe.ts` is a small Vercel Function with three tasks, all at temperature 0 with a fixed JSON schema (prompt version `fill-1.0`):
+- `audio`: one call per recording returns the transcript **and** proposed fields (one call saves quota);
+- `text`: proposed fields for a typed or pasted handover;
+- `verify`: the "Double check" second read, with a different prompt and the larger Flash model first.
+
+Every proposal must carry a verbatim quote. `src/engine/aifill.ts` rejects a proposal when the quote is not in the transcript, the number is not in the quote, the value is implausible (the same ranges the rules use) or the systolic is not above the diastolic. While recording, the browser's own dictation shows a grey live draft and fixed rules fill the fields live; both are replaced when the recording stops. If the AI fails, the browser draft and fixed rules are used. The key is the `GEMINI_API_KEY` environment variable on the server and never reaches the browser. Limits: about 60 s of audio per request, 12 requests per minute per IP (best effort).
+Accuracy of AI transcription and filling has not been measured yet (planned: the handover test set, rules vs AI); that is why every filled field is highlighted for confirmation.
 
 ## Privacy
 
-Cases, handover cards and the audit log stay in the browser (`localStorage` and a `BroadcastChannel` so two windows can sync): no database, no account, no analytics. The one server part is the optional `/api/transcribe` function on the Vercel deployment: when you press Record, the audio clip is sent through it to Google Gemini for speech-to-text only, and the transcript comes back to the browser. The GitHub Pages mirror has no server part. There is no patient name field. Pattern scrubbing removes national IDs, phone numbers, e-mails and
+Cases, handover cards and the audit log stay in the browser (`localStorage` and a `BroadcastChannel` so two windows can sync): no database, no account, no analytics. The one server part is the optional `/api/transcribe` function on the Vercel deployment: when you press Record (or lock typed text), the audio clip or text is sent through it to Google Gemini to write down the words and propose field values, and the result comes back to the browser. The GitHub Pages mirror has no server part. There is no patient name field. Pattern scrubbing removes national IDs, phone numbers, e-mails and
 "name is ..." phrases but **cannot** find a bare name. Optional dictation uses the browser's speech service, which may send audio
 to its vendor.
 
@@ -162,7 +168,7 @@ capture and ECG upload (neither exists today), run a usability study with parame
 - MIMIC-IV-ED Demo v2.2: Johnson, Bulgarelli, Pollard, Celi, Mark, Horng. PhysioNet. ODbL. Goldberger et al., Circulation 2000.
 - NEWS2: Royal College of Physicians, 2017. ESI: Gilboy N, Tanabe P, Travers D, Rosenau AM. ESI Version 4 Implementation Handbook, 2012 edition, AHRQ Publication No. 12-0014 (practice and competency cases used for evaluation; not redistributed). ENA v5.
 - IMIST-AMBO: Iedema et al., BMJ Quality & Safety 2012.
-- Speech-to-text (optional, Vercel deployment only): Google Gemini API (current Flash model chosen at run time; free tier).
+- Speech-to-text and field proposals (Vercel deployment only): Google Gemini API (current Flash model chosen at run time; free tier).
 - Libraries: React, Vite, Tailwind CSS, Vitest, tsx.
 - Code in this repository was written with AI assistance (Claude, Anthropic) and reviewed by the author.
 - Relay v1 (Colab prototype, DSH Hacks V2): https://github.com/Mohamedjalilo/RELAY. v2 is a rewrite: new architecture, rules and evaluation.
