@@ -132,6 +132,15 @@ Reproduce: download the free handbook PDF (AHRQ Publication No. 12-0014, e.g. fr
 
 `npm run eval:handover` reads `data/handover_test.txt`: handovers written by the author (an ED intern) in English and Egyptian Arabic, with the values actually said. It reports how many stated fields reach the card correctly, how many are wrong or missed, and how many values were **invented** for things never said. The extractor was frozen before the set was written (see `docs/RULES.md`). Format: `data/handover_test.TEMPLATE.txt`.
 
+**Result (25 cases, 229 stated fields; 95% Wilson intervals in the app):**
+
+| Method | Captured | Wrong | Missed | Invented |
+|---|---|---|---|---|
+| Fixed rules (offline) | 87.8% | 2.6% | 9.6% | 0 |
+| Gemini proposals after acceptance checks | 96.1% | 0 | 3.9% | 0 |
+
+The acceptance checks blocked 4 AI proposals before scoring: a temperature of 41.9 read from "٣٩.٤" (wrong), a GCS of 12 inferred from "not focused" (never said), and two correct values whose number was spelled out in words ("thirty four point five", "a quarter of an hour"), so the checks cost some recall. Limits: 25 cases written by one author, text only (speech recognition is not measured), small enough that the intervals are wide, and the AI answers came from three Gemini models because of free-tier quotas. AI answers are in `data/handover_ai_cache.json`; `npm run eval:handover` re-scores them offline.
+
 ## Who benefits, and who could be harmed
 
 Full text in `docs/DEVPOST.md`. In short: ED teams and paramedics may gain a faster, structured handover; harm
@@ -146,7 +155,7 @@ leaks, and automation bias.
 - `verify`: the "Double check" second read, with a different prompt and the larger Flash model first.
 
 Every proposal must carry a verbatim quote. `src/engine/aifill.ts` rejects a proposal when the quote is not in the transcript, the number is not in the quote, the value is implausible (the same ranges the rules use) or the systolic is not above the diastolic. While recording, the browser's own dictation shows a grey live draft and fixed rules fill the fields live; both are replaced when the recording stops. If the AI fails, the browser draft and fixed rules are used. The key is the `GEMINI_API_KEY` environment variable on the server and never reaches the browser. Limits: about 60 s of audio per request, 12 requests per minute per IP (best effort).
-Accuracy of AI transcription and filling has not been measured yet (planned: the handover test set, rules vs AI); that is why every filled field is highlighted for confirmation.
+Accuracy of AI filling was measured on typed transcripts only (see the handover results above); speech-to-text accuracy has not been measured. Every filled field is highlighted for confirmation.
 
 ## Privacy
 

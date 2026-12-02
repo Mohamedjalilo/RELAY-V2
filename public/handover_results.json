@@ -1,0 +1,520 @@
+{
+  "meta": {
+    "dataset": "data/handover_test.txt",
+    "datasetSha256": "7a400203e01cc8611f0e119e0c20577259517208a39e031ddd318f02e617b4b8",
+    "cases": 25,
+    "note": "Transcripts drafted with AI assistance, reviewed and edited by an ED clinician (the author), written after the extractor freeze (212a84c) and the AI prompt freeze (fill-1.0). See docs/RULES.md.",
+    "ai": {
+      "file": "data/handover_ai_cache.json",
+      "sha256": "36abd954cb537c97d153c9d998f0f12903f4dfd22b8ed55521080d3efccfb29e",
+      "promptVersion": "fill-1.0",
+      "models": [
+        "gemini-flash-lite-latest",
+        "gemini-3.6-flash",
+        "gemini-3.5-flash-lite"
+      ],
+      "collectedAt": "2026-12-02T13:59:50.382Z",
+      "datasetSha256": "7a400203e01cc8611f0e119e0c20577259517208a39e031ddd318f02e617b4b8",
+      "rejectedByChecks": 4
+    }
+  },
+  "rules": {
+    "method": "rules",
+    "casesScored": 25,
+    "fieldsStated": 229,
+    "captured": {
+      "p": 0.8777292576419214,
+      "lo": 0.8289600202848354,
+      "hi": 0.9140348090346136
+    },
+    "wrongValue": {
+      "p": 0.026200873362445413,
+      "lo": 0.012062205036216883,
+      "hi": 0.055973182464821206
+    },
+    "missed": {
+      "p": 0.09606986899563319,
+      "lo": 0.06430067020000178,
+      "hi": 0.14116728688613667
+    },
+    "invented": {
+      "p": 0,
+      "lo": 0,
+      "hi": 0.03847558844130279
+    },
+    "perField": {
+      "ageYears": {
+        "stated": 24,
+        "correct": 22,
+        "wrong": 0,
+        "missed": 2,
+        "invented": 0
+      },
+      "sex": {
+        "stated": 24,
+        "correct": 19,
+        "wrong": 0,
+        "missed": 5,
+        "invented": 0
+      },
+      "sbp": {
+        "stated": 22,
+        "correct": 21,
+        "wrong": 1,
+        "missed": 0,
+        "invented": 0
+      },
+      "dbp": {
+        "stated": 22,
+        "correct": 21,
+        "wrong": 1,
+        "missed": 0,
+        "invented": 0
+      },
+      "hr": {
+        "stated": 24,
+        "correct": 22,
+        "wrong": 2,
+        "missed": 0,
+        "invented": 0
+      },
+      "rr": {
+        "stated": 14,
+        "correct": 13,
+        "wrong": 0,
+        "missed": 1,
+        "invented": 0
+      },
+      "spo2": {
+        "stated": 18,
+        "correct": 18,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "tempC": {
+        "stated": 10,
+        "correct": 8,
+        "wrong": 1,
+        "missed": 1,
+        "invented": 0
+      },
+      "avpu": {
+        "stated": 16,
+        "correct": 15,
+        "wrong": 0,
+        "missed": 1,
+        "invented": 0
+      },
+      "gcs": {
+        "stated": 9,
+        "correct": 9,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "etaMinutes": {
+        "stated": 25,
+        "correct": 24,
+        "wrong": 0,
+        "missed": 1,
+        "invented": 0
+      },
+      "allergies": {
+        "stated": 11,
+        "correct": 5,
+        "wrong": 1,
+        "missed": 5,
+        "invented": 0
+      },
+      "medications": {
+        "stated": 10,
+        "correct": 4,
+        "wrong": 0,
+        "missed": 6,
+        "invented": 0
+      }
+    },
+    "errors": [
+      {
+        "case": "2",
+        "field": "rr",
+        "expected": 18,
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "2",
+        "field": "allergies",
+        "expected": "none",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "2",
+        "field": "medications",
+        "expected": "aspirin, atorvastatin",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "3",
+        "field": "sex",
+        "expected": "F",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "5",
+        "field": "hr",
+        "expected": 100,
+        "got": 110,
+        "kind": "wrong value"
+      },
+      {
+        "case": "7",
+        "field": "medications",
+        "expected": "salbutamol",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "10",
+        "field": "tempC",
+        "expected": 39.5,
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "11",
+        "field": "sex",
+        "expected": "F",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "12",
+        "field": "allergies",
+        "expected": "none",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "12",
+        "field": "medications",
+        "expected": "none",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "13",
+        "field": "ageYears",
+        "expected": 34,
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "13",
+        "field": "sex",
+        "expected": "F",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "14",
+        "field": "medications",
+        "expected": "apixaban",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "15",
+        "field": "sex",
+        "expected": "M",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "15",
+        "field": "allergies",
+        "expected": "none",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "17",
+        "field": "ageYears",
+        "expected": 50,
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "17",
+        "field": "tempC",
+        "expected": 34.5,
+        "got": 34,
+        "kind": "wrong value"
+      },
+      {
+        "case": "18",
+        "field": "etaMinutes",
+        "expected": 15,
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "18",
+        "field": "allergies",
+        "expected": "none",
+        "got": "on gliclazide we'll be with you in about",
+        "kind": "wrong value"
+      },
+      {
+        "case": "18",
+        "field": "medications",
+        "expected": "gliclazide",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "19",
+        "field": "allergies",
+        "expected": "none",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "20",
+        "field": "sbp",
+        "expected": 95,
+        "got": 80,
+        "kind": "wrong value"
+      },
+      {
+        "case": "20",
+        "field": "dbp",
+        "expected": 60,
+        "got": 50,
+        "kind": "wrong value"
+      },
+      {
+        "case": "20",
+        "field": "hr",
+        "expected": 110,
+        "got": 125,
+        "kind": "wrong value"
+      },
+      {
+        "case": "20",
+        "field": "medications",
+        "expected": "clopidogrel",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "23",
+        "field": "allergies",
+        "expected": "none",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "25",
+        "field": "sex",
+        "expected": "F",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "25",
+        "field": "avpu",
+        "expected": "V",
+        "got": null,
+        "kind": "missed"
+      }
+    ]
+  },
+  "ai": {
+    "method": "AI (Gemini proposals after acceptance checks)",
+    "casesScored": 25,
+    "fieldsStated": 229,
+    "captured": {
+      "p": 0.9606986899563319,
+      "lo": 0.9270080176289446,
+      "hi": 0.9791879880728112
+    },
+    "wrongValue": {
+      "p": 0,
+      "lo": 0,
+      "hi": 0.01649817390662545
+    },
+    "missed": {
+      "p": 0.039301310043668124,
+      "lo": 0.0208120119271889,
+      "hi": 0.07299198237105552
+    },
+    "invented": {
+      "p": 0,
+      "lo": 0,
+      "hi": 0.03847558844130279
+    },
+    "perField": {
+      "ageYears": {
+        "stated": 24,
+        "correct": 24,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "sex": {
+        "stated": 24,
+        "correct": 21,
+        "wrong": 0,
+        "missed": 3,
+        "invented": 0
+      },
+      "sbp": {
+        "stated": 22,
+        "correct": 22,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "dbp": {
+        "stated": 22,
+        "correct": 22,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "hr": {
+        "stated": 24,
+        "correct": 24,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "rr": {
+        "stated": 14,
+        "correct": 14,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "spo2": {
+        "stated": 18,
+        "correct": 18,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "tempC": {
+        "stated": 10,
+        "correct": 7,
+        "wrong": 0,
+        "missed": 3,
+        "invented": 0
+      },
+      "avpu": {
+        "stated": 16,
+        "correct": 15,
+        "wrong": 0,
+        "missed": 1,
+        "invented": 0
+      },
+      "gcs": {
+        "stated": 9,
+        "correct": 9,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "etaMinutes": {
+        "stated": 25,
+        "correct": 24,
+        "wrong": 0,
+        "missed": 1,
+        "invented": 0
+      },
+      "allergies": {
+        "stated": 11,
+        "correct": 11,
+        "wrong": 0,
+        "missed": 0,
+        "invented": 0
+      },
+      "medications": {
+        "stated": 10,
+        "correct": 9,
+        "wrong": 0,
+        "missed": 1,
+        "invented": 0
+      }
+    },
+    "errors": [
+      {
+        "case": "6",
+        "field": "sex",
+        "expected": "M",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "10",
+        "field": "tempC",
+        "expected": 39.5,
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "12",
+        "field": "medications",
+        "expected": "none",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "15",
+        "field": "sex",
+        "expected": "M",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "17",
+        "field": "tempC",
+        "expected": 34.5,
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "18",
+        "field": "etaMinutes",
+        "expected": 15,
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "19",
+        "field": "sex",
+        "expected": "M",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "22",
+        "field": "avpu",
+        "expected": "U",
+        "got": null,
+        "kind": "missed"
+      },
+      {
+        "case": "25",
+        "field": "tempC",
+        "expected": 39.4,
+        "got": null,
+        "kind": "missed"
+      }
+    ]
+  }
+}

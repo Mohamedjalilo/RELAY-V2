@@ -1,0 +1,1442 @@
+{
+  "promptVersion": "fill-1.0",
+  "models": [
+    "gemini-flash-lite-latest",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite"
+  ],
+  "collectedAt": "2026-12-02T13:59:50.382Z",
+  "datasetSha256": "7a400203e01cc8611f0e119e0c20577259517208a39e031ddd318f02e617b4b8",
+  "cases": {
+    "1": {
+      "fields": [
+        {
+          "field": "sex",
+          "value": "M",
+          "quote": "Male"
+        },
+        {
+          "field": "age_years",
+          "value": "67",
+          "quote": "67"
+        },
+        {
+          "field": "complaint",
+          "value": "found drowsy at home with fever and confusion for two days",
+          "quote": "found drowsy at home with fever and confusion for two days"
+        },
+        {
+          "field": "sbp",
+          "value": "82",
+          "quote": "82"
+        },
+        {
+          "field": "dbp",
+          "value": "50",
+          "quote": "50"
+        },
+        {
+          "field": "hr",
+          "value": "128",
+          "quote": "128"
+        },
+        {
+          "field": "rr",
+          "value": "28",
+          "quote": "28"
+        },
+        {
+          "field": "spo2",
+          "value": "91",
+          "quote": "91"
+        },
+        {
+          "field": "temp_c",
+          "value": "39.2",
+          "quote": "39.2"
+        },
+        {
+          "field": "avpu",
+          "value": "V",
+          "quote": "Responds to voice only"
+        },
+        {
+          "field": "gcs",
+          "value": "13",
+          "quote": "13"
+        },
+        {
+          "field": "allergies",
+          "value": "penicillin",
+          "quote": "penicillin"
+        },
+        {
+          "field": "medications",
+          "value": "metformin and amlodipine",
+          "quote": "metformin and amlodipine"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "7",
+          "quote": "7"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "2": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "58",
+          "quote": "Fifty eight"
+        },
+        {
+          "field": "sex",
+          "value": "M",
+          "quote": "man"
+        },
+        {
+          "field": "complaint",
+          "value": "chest pain for an hour going to the left arm",
+          "quote": "chest pain for an hour going to the left arm"
+        },
+        {
+          "field": "sbp",
+          "value": "160",
+          "quote": "one sixty"
+        },
+        {
+          "field": "dbp",
+          "value": "95",
+          "quote": "ninety five"
+        },
+        {
+          "field": "hr",
+          "value": "92",
+          "quote": "ninety two"
+        },
+        {
+          "field": "rr",
+          "value": "18",
+          "quote": "eighteen"
+        },
+        {
+          "field": "spo2",
+          "value": "97",
+          "quote": "ninety seven"
+        },
+        {
+          "field": "avpu",
+          "value": "A",
+          "quote": "alert"
+        },
+        {
+          "field": "allergies",
+          "value": "none known",
+          "quote": "no known allergies"
+        },
+        {
+          "field": "medications",
+          "value": "aspirin and atorvastatin",
+          "quote": "aspirin and atorvastatin"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "10",
+          "quote": "ten"
+        }
+      ],
+      "model": "gemini-3.6-flash"
+    },
+    "3": {
+      "fields": [
+        {
+          "field": "sex",
+          "value": "F",
+          "quote": "ست"
+        },
+        {
+          "field": "age_years",
+          "value": "72",
+          "quote": "٧٢"
+        },
+        {
+          "field": "complaint",
+          "value": "ضعف في الناحية الشمال من نص ساعة",
+          "quote": "ضعف في الناحية الشمال من نص ساعة"
+        },
+        {
+          "field": "sbp",
+          "value": "180",
+          "quote": "١٨٠"
+        },
+        {
+          "field": "dbp",
+          "value": "100",
+          "quote": "١٠٠"
+        },
+        {
+          "field": "hr",
+          "value": "88",
+          "quote": "٨٨"
+        },
+        {
+          "field": "spo2",
+          "value": "95",
+          "quote": "٩٥"
+        },
+        {
+          "field": "avpu",
+          "value": "A",
+          "quote": "واعية"
+        },
+        {
+          "field": "findings",
+          "value": "كلامها مش واضح",
+          "quote": "كلامها مش واضح"
+        },
+        {
+          "field": "gcs",
+          "value": "14",
+          "quote": "١٤"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "8",
+          "quote": "٨"
+        }
+      ],
+      "model": "gemini-3.6-flash"
+    },
+    "4": {
+      "fields": [
+        {
+          "field": "complaint",
+          "value": "RTA, motorcyclist",
+          "quote": "RTA, motorcyclist"
+        },
+        {
+          "field": "age_years",
+          "value": "25",
+          "quote": "25"
+        },
+        {
+          "field": "sex",
+          "value": "M",
+          "quote": "male"
+        },
+        {
+          "field": "findings",
+          "value": "helmet off at scene",
+          "quote": "helmet off at scene"
+        },
+        {
+          "field": "gcs",
+          "value": "9",
+          "quote": "GCS 9"
+        },
+        {
+          "field": "sbp",
+          "value": "100",
+          "quote": "BP 100/60"
+        },
+        {
+          "field": "dbp",
+          "value": "60",
+          "quote": "BP 100/60"
+        },
+        {
+          "field": "hr",
+          "value": "120",
+          "quote": "HR 120"
+        },
+        {
+          "field": "rr",
+          "value": "26",
+          "quote": "RR 26"
+        },
+        {
+          "field": "spo2",
+          "value": "93",
+          "quote": "SpO2 93%"
+        },
+        {
+          "field": "treatment",
+          "value": "15 litres, collar on",
+          "quote": "15 litres, collar on"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "6",
+          "quote": "ETA 6 minutes"
+        }
+      ],
+      "model": "gemini-3.6-flash"
+    },
+    "5": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "45",
+          "quote": "45-year-old"
+        },
+        {
+          "field": "sex",
+          "value": "F",
+          "quote": "woman"
+        },
+        {
+          "field": "complaint",
+          "value": "lower abdominal pain since morning",
+          "quote": "lower abdominal pain since morning"
+        },
+        {
+          "field": "sbp",
+          "value": "130",
+          "quote": "130"
+        },
+        {
+          "field": "dbp",
+          "value": "80",
+          "quote": "80"
+        },
+        {
+          "field": "hr",
+          "value": "100",
+          "quote": "100"
+        },
+        {
+          "field": "temp_c",
+          "value": "38.1",
+          "quote": "38.1"
+        },
+        {
+          "field": "allergies",
+          "value": "sulfa",
+          "quote": "sulfa"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "15",
+          "quote": "15"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "6": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "80",
+          "quote": "80 years old"
+        },
+        {
+          "field": "temp_c",
+          "value": "39.0",
+          "quote": "102.2 Fahrenheit"
+        },
+        {
+          "field": "sbp",
+          "value": "95",
+          "quote": "95/55"
+        },
+        {
+          "field": "dbp",
+          "value": "55",
+          "quote": "95/55"
+        },
+        {
+          "field": "hr",
+          "value": "112",
+          "quote": "112"
+        },
+        {
+          "field": "rr",
+          "value": "24",
+          "quote": "RR 24"
+        },
+        {
+          "field": "spo2",
+          "value": "92",
+          "quote": "92"
+        },
+        {
+          "field": "avpu",
+          "value": "P",
+          "quote": "responds to pain only"
+        },
+        {
+          "field": "medications",
+          "value": "warfarin",
+          "quote": "takes warfarin"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "12",
+          "quote": "12 minutes"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "7": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "30",
+          "quote": "30 year old"
+        },
+        {
+          "field": "sex",
+          "value": "F",
+          "quote": "female"
+        },
+        {
+          "field": "complaint",
+          "value": "asthma attack",
+          "quote": "asthma attack"
+        },
+        {
+          "field": "findings",
+          "value": "can't complete sentences",
+          "quote": "can't complete sentences"
+        },
+        {
+          "field": "rr",
+          "value": "32",
+          "quote": "RR 32"
+        },
+        {
+          "field": "spo2",
+          "value": "88",
+          "quote": "sats 88"
+        },
+        {
+          "field": "hr",
+          "value": "130",
+          "quote": "HR 130"
+        },
+        {
+          "field": "medications",
+          "value": "salbutamol inhaler",
+          "quote": "salbutamol inhaler"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "5",
+          "quote": "ETA 5"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "8": {
+      "fields": [
+        {
+          "field": "sex",
+          "value": "M",
+          "quote": "راجل"
+        },
+        {
+          "field": "age_years",
+          "value": "60",
+          "quote": "٦٠ سنة"
+        },
+        {
+          "field": "background",
+          "value": "diabetic",
+          "quote": "diabetic"
+        },
+        {
+          "field": "complaint",
+          "value": "سكره عالي من امبارح",
+          "quote": "سكره عالي من امبارح"
+        },
+        {
+          "field": "sbp",
+          "value": "110",
+          "quote": "110/70"
+        },
+        {
+          "field": "dbp",
+          "value": "70",
+          "quote": "110/70"
+        },
+        {
+          "field": "hr",
+          "value": "105",
+          "quote": "النبض 105"
+        },
+        {
+          "field": "rr",
+          "value": "22",
+          "quote": "التنفس 22"
+        },
+        {
+          "field": "temp_c",
+          "value": "37.5",
+          "quote": "الحرارة 37.5"
+        },
+        {
+          "field": "avpu",
+          "value": "A",
+          "quote": "واعي"
+        },
+        {
+          "field": "medications",
+          "value": "انسولين",
+          "quote": "انسولين"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "20",
+          "quote": "٢٠ دقيقة"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "9": {
+      "fields": [
+        {
+          "field": "avpu",
+          "value": "U",
+          "quote": "unresponsive"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "4",
+          "quote": "ETA 4 minutes."
+        },
+        {
+          "field": "complaint",
+          "value": "Patient found collapsed in the street",
+          "quote": "Patient found collapsed in the street"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "10": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "6",
+          "quote": "6"
+        },
+        {
+          "field": "sex",
+          "value": "M",
+          "quote": "boy"
+        },
+        {
+          "field": "hr",
+          "value": "140",
+          "quote": "140"
+        },
+        {
+          "field": "rr",
+          "value": "30",
+          "quote": "30"
+        },
+        {
+          "field": "spo2",
+          "value": "96",
+          "quote": "96"
+        },
+        {
+          "field": "avpu",
+          "value": "A",
+          "quote": "alert"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "9",
+          "quote": "9"
+        },
+        {
+          "field": "complaint",
+          "value": "fever 39.5 since yesterday",
+          "quote": "fever 39.5 since yesterday"
+        },
+        {
+          "field": "findings",
+          "value": "crying",
+          "quote": "crying"
+        },
+        {
+          "field": "allergies",
+          "value": "ibuprofen",
+          "quote": "ibuprofen"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "11": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "75",
+          "quote": "خمسة وسبعين سنة"
+        },
+        {
+          "field": "sex",
+          "value": "F",
+          "quote": "ست"
+        },
+        {
+          "field": "complaint",
+          "value": "وقعت في الحمام",
+          "quote": "وقعت في الحمام"
+        },
+        {
+          "field": "sbp",
+          "value": "140",
+          "quote": "مية وأربعين"
+        },
+        {
+          "field": "dbp",
+          "value": "80",
+          "quote": "تمانين"
+        },
+        {
+          "field": "hr",
+          "value": "90",
+          "quote": "تسعين"
+        },
+        {
+          "field": "avpu",
+          "value": "A",
+          "quote": "واعية"
+        },
+        {
+          "field": "medications",
+          "value": "أسبرين",
+          "quote": "أسبرين"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "10",
+          "quote": "عشر دقايق"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite"
+    },
+    "12": {
+      "fields": [
+        {
+          "field": "complaint",
+          "value": "back pain after lifting",
+          "quote": "back pain after lifting"
+        },
+        {
+          "field": "age_years",
+          "value": "50",
+          "quote": "50 year old"
+        },
+        {
+          "field": "sex",
+          "value": "M",
+          "quote": "man"
+        },
+        {
+          "field": "sbp",
+          "value": "135",
+          "quote": "135/85"
+        },
+        {
+          "field": "dbp",
+          "value": "85",
+          "quote": "135/85"
+        },
+        {
+          "field": "hr",
+          "value": "78",
+          "quote": "HR 78"
+        },
+        {
+          "field": "rr",
+          "value": "16",
+          "quote": "RR 16"
+        },
+        {
+          "field": "spo2",
+          "value": "99",
+          "quote": "sats 99"
+        },
+        {
+          "field": "temp_c",
+          "value": "36.9",
+          "quote": "temp 36.9"
+        },
+        {
+          "field": "gcs",
+          "value": "15",
+          "quote": "GCS 15"
+        },
+        {
+          "field": "allergies",
+          "value": "none known",
+          "quote": "no known allergies"
+        },
+        {
+          "field": "medications",
+          "value": "none",
+          "quote": "no regular medications"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "25",
+          "quote": "ETA 25"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite"
+    },
+    "13": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "34",
+          "quote": "34"
+        },
+        {
+          "field": "sex",
+          "value": "F",
+          "quote": "She"
+        },
+        {
+          "field": "hr",
+          "value": "100",
+          "quote": "pulse 100"
+        },
+        {
+          "field": "spo2",
+          "value": "96",
+          "quote": "sats 96"
+        },
+        {
+          "field": "sbp",
+          "value": "165",
+          "quote": "165"
+        },
+        {
+          "field": "dbp",
+          "value": "110",
+          "quote": "110"
+        },
+        {
+          "field": "gcs",
+          "value": "11",
+          "quote": "GCS 11"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "7",
+          "quote": "ETA 7"
+        },
+        {
+          "field": "complaint",
+          "value": "seizure",
+          "quote": "had a seizure in the ambulance"
+        },
+        {
+          "field": "findings",
+          "value": "post-ictal",
+          "quote": "now post-ictal"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite"
+    },
+    "14": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "78",
+          "quote": "78 year old"
+        },
+        {
+          "field": "sex",
+          "value": "F",
+          "quote": "female"
+        },
+        {
+          "field": "complaint",
+          "value": "fall down the stairs with a head strike",
+          "quote": "fall down the stairs with a head strike"
+        },
+        {
+          "field": "medications",
+          "value": "apixaban",
+          "quote": "on apixaban"
+        },
+        {
+          "field": "gcs",
+          "value": "14",
+          "quote": "GCS 14"
+        },
+        {
+          "field": "sbp",
+          "value": "158",
+          "quote": "BP 158 over 88"
+        },
+        {
+          "field": "dbp",
+          "value": "88",
+          "quote": "BP 158 over 88"
+        },
+        {
+          "field": "hr",
+          "value": "76",
+          "quote": "pulse 76"
+        },
+        {
+          "field": "rr",
+          "value": "16",
+          "quote": "RR 16"
+        },
+        {
+          "field": "spo2",
+          "value": "97",
+          "quote": "sats 97"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "9",
+          "quote": "ETA 9 minutes"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite"
+    },
+    "15": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "22",
+          "quote": "٢٢ سنة"
+        },
+        {
+          "field": "hr",
+          "value": "110",
+          "quote": "النبض ١١٠"
+        },
+        {
+          "field": "sbp",
+          "value": "120",
+          "quote": "الضغط ١٢٠ على ٧٥"
+        },
+        {
+          "field": "dbp",
+          "value": "75",
+          "quote": "الضغط ١٢٠ على ٧٥"
+        },
+        {
+          "field": "spo2",
+          "value": "98",
+          "quote": "الأكسجين ٩٨"
+        },
+        {
+          "field": "avpu",
+          "value": "A",
+          "quote": "واعي"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "15",
+          "quote": "١٥ دقيقة"
+        },
+        {
+          "field": "complaint",
+          "value": "حرق في إيده ورجله من مية سخنة",
+          "quote": "حرق في إيده ورجله من مية سخنة"
+        },
+        {
+          "field": "allergies",
+          "value": "none known",
+          "quote": "مفيش حساسية"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite"
+    },
+    "16": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "19",
+          "quote": "19"
+        },
+        {
+          "field": "sex",
+          "value": "F",
+          "quote": "female"
+        },
+        {
+          "field": "complaint",
+          "value": "possible overdose of unknown tablets",
+          "quote": "possible overdose of unknown tablets"
+        },
+        {
+          "field": "avpu",
+          "value": "V",
+          "quote": "responds to voice"
+        },
+        {
+          "field": "gcs",
+          "value": "12",
+          "quote": "GCS 12"
+        },
+        {
+          "field": "hr",
+          "value": "58",
+          "quote": "HR 58"
+        },
+        {
+          "field": "sbp",
+          "value": "90",
+          "quote": "90"
+        },
+        {
+          "field": "dbp",
+          "value": "60",
+          "quote": "60"
+        },
+        {
+          "field": "rr",
+          "value": "10",
+          "quote": "RR 10"
+        },
+        {
+          "field": "spo2",
+          "value": "94",
+          "quote": "94"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "6",
+          "quote": "6"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "17": {
+      "fields": [
+        {
+          "field": "sex",
+          "value": "M",
+          "quote": "Man"
+        },
+        {
+          "field": "age_years",
+          "value": "50",
+          "quote": "50"
+        },
+        {
+          "field": "temp_c",
+          "value": "34.5",
+          "quote": "thirty four point five"
+        },
+        {
+          "field": "hr",
+          "value": "48",
+          "quote": "forty eight"
+        },
+        {
+          "field": "sbp",
+          "value": "100",
+          "quote": "100"
+        },
+        {
+          "field": "dbp",
+          "value": "65",
+          "quote": "65"
+        },
+        {
+          "field": "avpu",
+          "value": "P",
+          "quote": "responds to pain"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "14",
+          "quote": "14"
+        },
+        {
+          "field": "complaint",
+          "value": "found outside overnight",
+          "quote": "found outside overnight"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "18": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "65",
+          "quote": "sixty five"
+        },
+        {
+          "field": "sex",
+          "value": "F",
+          "quote": "female"
+        },
+        {
+          "field": "background",
+          "value": "diabetic",
+          "quote": "diabetic"
+        },
+        {
+          "field": "complaint",
+          "value": "found confused",
+          "quote": "found confused"
+        },
+        {
+          "field": "sbp",
+          "value": "110",
+          "quote": "one ten"
+        },
+        {
+          "field": "dbp",
+          "value": "70",
+          "quote": "seventy"
+        },
+        {
+          "field": "hr",
+          "value": "98",
+          "quote": "ninety eight"
+        },
+        {
+          "field": "spo2",
+          "value": "96",
+          "quote": "ninety six"
+        },
+        {
+          "field": "avpu",
+          "value": "A",
+          "quote": "alert"
+        },
+        {
+          "field": "treatment",
+          "value": "glucose",
+          "quote": "glucose"
+        },
+        {
+          "field": "allergies",
+          "value": "none known",
+          "quote": "no allergies"
+        },
+        {
+          "field": "medications",
+          "value": "gliclazide",
+          "quote": "gliclazide"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "15",
+          "quote": "a quarter of an hour"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "19": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "14",
+          "quote": "١٤"
+        },
+        {
+          "field": "sbp",
+          "value": "115",
+          "quote": "١١٥"
+        },
+        {
+          "field": "dbp",
+          "value": "70",
+          "quote": "٧٠"
+        },
+        {
+          "field": "hr",
+          "value": "100",
+          "quote": "١٠٠"
+        },
+        {
+          "field": "spo2",
+          "value": "99",
+          "quote": "٩٩"
+        },
+        {
+          "field": "temp_c",
+          "value": "36.8",
+          "quote": "٣٦٫٨"
+        },
+        {
+          "field": "avpu",
+          "value": "A",
+          "quote": "واعي"
+        },
+        {
+          "field": "allergies",
+          "value": "none known",
+          "quote": "مفيش حساسية"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "20",
+          "quote": "٢٠"
+        },
+        {
+          "field": "complaint",
+          "value": "وقع من الدراجة",
+          "quote": "وقع من الدراجة"
+        },
+        {
+          "field": "findings",
+          "value": "إيده متكسرة",
+          "quote": "إيده متكسرة"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "20": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "55",
+          "quote": "55 year old"
+        },
+        {
+          "field": "sex",
+          "value": "M",
+          "quote": "male"
+        },
+        {
+          "field": "complaint",
+          "value": "black stools for two days",
+          "quote": "black stools for two days"
+        },
+        {
+          "field": "sbp",
+          "value": "95",
+          "quote": "95/60"
+        },
+        {
+          "field": "dbp",
+          "value": "60",
+          "quote": "95/60"
+        },
+        {
+          "field": "hr",
+          "value": "110",
+          "quote": "now 110"
+        },
+        {
+          "field": "medications",
+          "value": "clopidogrel",
+          "quote": "on clopidogrel"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "8",
+          "quote": "ETA 8"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "21": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "27",
+          "quote": "27 year old"
+        },
+        {
+          "field": "sex",
+          "value": "F",
+          "quote": "woman"
+        },
+        {
+          "field": "complaint",
+          "value": "stung by a bee",
+          "quote": "stung by a bee"
+        },
+        {
+          "field": "findings",
+          "value": "lip swelling and wheeze",
+          "quote": "lip swelling and wheeze"
+        },
+        {
+          "field": "sbp",
+          "value": "85",
+          "quote": "BP 85/50"
+        },
+        {
+          "field": "dbp",
+          "value": "50",
+          "quote": "BP 85/50"
+        },
+        {
+          "field": "hr",
+          "value": "135",
+          "quote": "HR 135"
+        },
+        {
+          "field": "spo2",
+          "value": "90",
+          "quote": "sats 90"
+        },
+        {
+          "field": "rr",
+          "value": "30",
+          "quote": "RR 30"
+        },
+        {
+          "field": "treatment",
+          "value": "IM adrenaline 0.5 mg",
+          "quote": "given IM adrenaline 0.5 mg"
+        },
+        {
+          "field": "allergies",
+          "value": "bees",
+          "quote": "known allergy to bees"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "5",
+          "quote": "ETA 5"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "22": {
+      "fields": [
+        {
+          "field": "sex",
+          "value": "M",
+          "quote": "راجل"
+        },
+        {
+          "field": "age_years",
+          "value": "35",
+          "quote": "٣٥"
+        },
+        {
+          "field": "complaint",
+          "value": "وقع من على سقالة",
+          "quote": "وقع من على سقالة"
+        },
+        {
+          "field": "findings",
+          "value": "فاقد الوعي",
+          "quote": "فاقد الوعي"
+        },
+        {
+          "field": "gcs",
+          "value": "8",
+          "quote": "٨"
+        },
+        {
+          "field": "hr",
+          "value": "55",
+          "quote": "٥٥"
+        },
+        {
+          "field": "sbp",
+          "value": "170",
+          "quote": "١٧٠"
+        },
+        {
+          "field": "dbp",
+          "value": "95",
+          "quote": "٩٥"
+        },
+        {
+          "field": "rr",
+          "value": "10",
+          "quote": "١٠"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "7",
+          "quote": "٧"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "23": {
+      "fields": [
+        {
+          "field": "complaint",
+          "value": "Twisted ankle playing football",
+          "quote": "Twisted ankle playing football"
+        },
+        {
+          "field": "age_years",
+          "value": "21",
+          "quote": "21 year old"
+        },
+        {
+          "field": "sex",
+          "value": "M",
+          "quote": "man"
+        },
+        {
+          "field": "sbp",
+          "value": "120",
+          "quote": "BP 120/80"
+        },
+        {
+          "field": "dbp",
+          "value": "80",
+          "quote": "BP 120/80"
+        },
+        {
+          "field": "hr",
+          "value": "76",
+          "quote": "HR 76"
+        },
+        {
+          "field": "rr",
+          "value": "14",
+          "quote": "RR 14"
+        },
+        {
+          "field": "spo2",
+          "value": "99",
+          "quote": "sats 99"
+        },
+        {
+          "field": "temp_c",
+          "value": "36.6",
+          "quote": "temp 36.6"
+        },
+        {
+          "field": "avpu",
+          "value": "A",
+          "quote": "alert"
+        },
+        {
+          "field": "allergies",
+          "value": "none known",
+          "quote": "no allergies"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "30",
+          "quote": "ETA 30"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "24": {
+      "fields": [
+        {
+          "field": "age_years",
+          "value": "63",
+          "quote": "63 year old"
+        },
+        {
+          "field": "sex",
+          "value": "M",
+          "quote": "male"
+        },
+        {
+          "field": "complaint",
+          "value": "chest tightness",
+          "quote": "chest tightness"
+        },
+        {
+          "field": "sbp",
+          "value": "100",
+          "quote": "100/70"
+        },
+        {
+          "field": "dbp",
+          "value": "70",
+          "quote": "100/70"
+        },
+        {
+          "field": "hr",
+          "value": "45",
+          "quote": "HR 45"
+        },
+        {
+          "field": "spo2",
+          "value": "95",
+          "quote": "sats 95"
+        },
+        {
+          "field": "gcs",
+          "value": "15",
+          "quote": "GCS 15"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "9",
+          "quote": "ETA 9"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    },
+    "25": {
+      "fields": [
+        {
+          "field": "sex",
+          "value": "F",
+          "quote": "ست"
+        },
+        {
+          "field": "age_years",
+          "value": "85",
+          "quote": "٨٥"
+        },
+        {
+          "field": "temp_c",
+          "value": "41.9",
+          "quote": "٣٩.٤"
+        },
+        {
+          "field": "gcs",
+          "value": "12",
+          "quote": "مش مركزة"
+        },
+        {
+          "field": "avpu",
+          "value": "V",
+          "quote": "بتستجيب للصوت"
+        },
+        {
+          "field": "sbp",
+          "value": "85",
+          "quote": "٨٥"
+        },
+        {
+          "field": "dbp",
+          "value": "50",
+          "quote": "٥٠"
+        },
+        {
+          "field": "hr",
+          "value": "122",
+          "quote": "١٢٢"
+        },
+        {
+          "field": "rr",
+          "value": "26",
+          "quote": "٢٦"
+        },
+        {
+          "field": "spo2",
+          "value": "90",
+          "quote": "٩٠"
+        },
+        {
+          "field": "allergies",
+          "value": "السيفترياكسون",
+          "quote": "السيفترياكسون"
+        },
+        {
+          "field": "eta_minutes",
+          "value": "10",
+          "quote": "١٠"
+        }
+      ],
+      "model": "gemini-flash-lite-latest"
+    }
+  }
+}
