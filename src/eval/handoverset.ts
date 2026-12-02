@@ -52,10 +52,14 @@ export function parseHandoverSet(text: string): HandoverCase[] {
 }
 
 /** Text fields count as correct when every word of the expected value appears in the extracted value (case-insensitive). */
+// Scoring rules fixed before any result was seen: "none" matches any way of saying none; Arabic letter variants are unified.
+const NONE = /\b(none|nil|nkda|no known|no allerg|no regular|not on any)\b|لا\s*يوجد|مفيش|ولا\s*حاجة|لا\s*توجد/i;
+const arNorm = (s: string) => s.toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
 export function sameValue(f: Field, expected: string | number, got: unknown): boolean {
-  if (got === undefined || got === null) return false;
+  if (got === undefined || got === null || got === "") return false;
   if (NUMERIC.has(f)) return Math.abs(Number(got) - Number(expected)) < 0.05;
   if (f === "sex" || f === "avpu") return String(got).toUpperCase() === String(expected).toUpperCase();
-  const g = String(got).toLowerCase();
-  return String(expected).toLowerCase().split(/[\s,،]+/).filter(Boolean).every((w) => g.includes(w));
+  if (String(expected).toLowerCase() === "none") return NONE.test(String(got));
+  const g = arNorm(String(got));
+  return arNorm(String(expected)).split(/[\s,،]+/).filter(Boolean).every((w) => g.includes(w));
 }

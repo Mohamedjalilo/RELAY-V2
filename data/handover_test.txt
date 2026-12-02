@@ -1,0 +1,380 @@
+# Relay handover test set v1 (DRAFT, awaiting clinician review)
+# Drafted with AI assistance, then reviewed and edited by an ED clinician (the author).
+# Written AFTER the extractor freeze (212a84c) and the AI prompt freeze (fill-1.0); neither may change after this file.
+# Expected values = what the speaker actually said. "-" = not said. If a value is said twice, the last one counts.
+# Temperatures said in Fahrenheit are recorded in Celsius (1 decimal).
+
+### 1
+Transcript: Male, 67 years old, found drowsy at home with fever and confusion for two days. Blood pressure 82 over 50, pulse 128, respiratory rate 28, oxygen saturation 91 percent, temperature 39.2. Responds to voice only. GCS 13. Allergic to penicillin. Takes metformin and amlodipine. ETA 7 minutes.
+Age: 67
+Sex: M
+BP: 82/50
+HR: 128
+RR: 28
+SpO2: 91
+Temp: 39.2
+AVPU: V
+GCS: 13
+ETA: 7
+Allergies: penicillin
+Medications: metformin, amlodipine
+
+### 2
+Transcript: Fifty eight year old man, chest pain for an hour going to the left arm, pressure one sixty over ninety five, heart rate ninety two, resp eighteen, sats ninety seven on air, he's alert, no known allergies, on aspirin and atorvastatin, we're about ten minutes out.
+Age: 58
+Sex: M
+BP: 160/95
+HR: 92
+RR: 18
+SpO2: 97
+Temp: -
+AVPU: A
+GCS: -
+ETA: 10
+Allergies: none
+Medications: aspirin, atorvastatin
+
+### 3
+Transcript: ست عندها ٧٢ سنة، ضعف في الناحية الشمال من نص ساعة، الضغط ١٨٠ على ١٠٠، النبض ٨٨، الأكسجين ٩٥، واعية بس كلامها مش واضح، جلاسكو ١٤، هنوصل بعد ٨ دقايق.
+Age: 72
+Sex: F
+BP: 180/100
+HR: 88
+RR: -
+SpO2: 95
+Temp: -
+AVPU: A
+GCS: 14
+ETA: 8
+Allergies: -
+Medications: -
+
+### 4
+Transcript: RTA, motorcyclist, approximately 25 year old male, helmet off at scene, GCS 9, BP 100/60, HR 120, RR 26, SpO2 93% on 15 litres, collar on, ETA 6 minutes.
+Age: 25
+Sex: M
+BP: 100/60
+HR: 120
+RR: 26
+SpO2: 93
+Temp: -
+AVPU: -
+GCS: 9
+ETA: 6
+Allergies: -
+Medications: -
+
+### 5
+Transcript: 45-year-old woman with lower abdominal pain since morning, BP 130 over 80, pulse is 110, sorry, correction, 100, temp 38.1, allergic to sulfa, ETA 15.
+Age: 45
+Sex: F
+BP: 130/80
+HR: 100
+RR: -
+SpO2: -
+Temp: 38.1
+AVPU: -
+GCS: -
+ETA: 15
+Allergies: sulfa
+Medications: -
+
+### 6
+Transcript: Elderly gentleman, 80 years old, fever of 102.2 Fahrenheit, BP 95/55, heart rate 112, RR 24, sats 92, responds to pain only, takes warfarin, arriving in 12 minutes.
+Age: 80
+Sex: M
+BP: 95/55
+HR: 112
+RR: 24
+SpO2: 92
+Temp: 39.0
+AVPU: P
+GCS: -
+ETA: 12
+Allergies: -
+Medications: warfarin
+
+### 7
+Transcript: Call received 12/04 at the school, 30 year old female, asthma attack, can't complete sentences, RR 32, sats 88, HR 130, uses a salbutamol inhaler, ETA 5.
+Age: 30
+Sex: F
+BP: -
+HR: 130
+RR: 32
+SpO2: 88
+Temp: -
+AVPU: -
+GCS: -
+ETA: 5
+Allergies: -
+Medications: salbutamol
+
+### 8
+Transcript: راجل ٦٠ سنة diabetic، سكره عالي من امبارح، الضغط 110/70، النبض 105، التنفس 22، الحرارة 37.5، واعي، بياخد انسولين، هنوصل بعد ٢٠ دقيقة.
+Age: 60
+Sex: M
+BP: 110/70
+HR: 105
+RR: 22
+SpO2: -
+Temp: 37.5
+AVPU: A
+GCS: -
+ETA: 20
+Allergies: -
+Medications: انسولين
+
+### 9
+Transcript: Patient found collapsed in the street, unresponsive, no further information yet, ETA 4 minutes.
+Age: -
+Sex: -
+BP: -
+HR: -
+RR: -
+SpO2: -
+Temp: -
+AVPU: U
+GCS: -
+ETA: 4
+Allergies: -
+Medications: -
+
+### 10
+Transcript: 6 year old boy, fever 39.5 since yesterday, HR 140, RR 30, sats 96, alert and crying, allergic to ibuprofen, ETA 9.
+Age: 6
+Sex: M
+BP: -
+HR: 140
+RR: 30
+SpO2: 96
+Temp: 39.5
+AVPU: A
+GCS: -
+ETA: 9
+Allergies: ibuprofen
+Medications: -
+
+### 11
+Transcript: ست كبيرة عندها خمسة وسبعين سنة، وقعت في الحمام، الضغط مية وأربعين على تمانين، النبض تسعين، واعية، بتاخد أسبرين، هنوصل بعد عشر دقايق.
+Age: 75
+Sex: F
+BP: 140/80
+HR: 90
+RR: -
+SpO2: -
+Temp: -
+AVPU: A
+GCS: -
+ETA: 10
+Allergies: -
+Medications: أسبرين
+
+### 12
+Transcript: No chest pain, no shortness of breath. 50 year old man with back pain after lifting. BP 135/85, HR 78, RR 16, sats 99, temp 36.9, GCS 15, no known allergies, no regular medications, ETA 25.
+Age: 50
+Sex: M
+BP: 135/85
+HR: 78
+RR: 16
+SpO2: 99
+Temp: 36.9
+AVPU: -
+GCS: 15
+ETA: 25
+Allergies: none
+Medications: none
+
+### 13
+Transcript: She's 34, 30 weeks pregnant, had a seizure in the ambulance, now post-ictal, GCS 11, BP 165 over 110, pulse 100, sats 96, ETA 7.
+Age: 34
+Sex: F
+BP: 165/110
+HR: 100
+RR: -
+SpO2: 96
+Temp: -
+AVPU: -
+GCS: 11
+ETA: 7
+Allergies: -
+Medications: -
+
+### 14
+Transcript: 68 year old male, short of breath, HR 115 irregular, BP 145/90, RR 28, SpO2 89% on room air, temp 37.2, alert and oriented, history of heart failure, meds furosemide and bisoprolol, ETA 11.
+Age: 68
+Sex: M
+BP: 145/90
+HR: 115
+RR: 28
+SpO2: 89
+Temp: 37.2
+AVPU: A
+GCS: -
+ETA: 11
+Allergies: -
+Medications: furosemide, bisoprolol
+
+### 15
+Transcript: شاب عنده ٢٢ سنة، حرق في إيده ورجله من مية سخنة، النبض ١١٠، الضغط ١٢٠ على ٧٥، الأكسجين ٩٨، واعي، مفيش حساسية، هنوصل بعد ١٥ دقيقة.
+Age: 22
+Sex: M
+BP: 120/75
+HR: 110
+RR: -
+SpO2: 98
+Temp: -
+AVPU: A
+GCS: -
+ETA: 15
+Allergies: none
+Medications: -
+
+### 16
+Transcript: 19 year old female, possible overdose of unknown tablets, drowsy, responds to voice, GCS 12, HR 58, BP 90/60, RR 10, sats 94, ETA 6.
+Age: 19
+Sex: F
+BP: 90/60
+HR: 58
+RR: 10
+SpO2: 94
+Temp: -
+AVPU: V
+GCS: 12
+ETA: 6
+Allergies: -
+Medications: -
+
+### 17
+Transcript: Man around 50 found outside overnight, temperature thirty four point five, pulse forty eight, BP 100 over 65, responds to pain, ETA 14.
+Age: 50
+Sex: M
+BP: 100/65
+HR: 48
+RR: -
+SpO2: -
+Temp: 34.5
+AVPU: P
+GCS: -
+ETA: 14
+Allergies: -
+Medications: -
+
+### 18
+Transcript: 72 year old female, fall at home, painful shortened right leg, BP 150/85, HR 84, RR 18, sats 96, GCS 15, allergic to codeine, we'll be with you in about a quarter of an hour.
+Age: 72
+Sex: F
+BP: 150/85
+HR: 84
+RR: 18
+SpO2: 96
+Temp: -
+AVPU: -
+GCS: 15
+ETA: 15
+Allergies: codeine
+Medications: -
+
+### 19
+Transcript: راجل عنده ٤٠ سنة، مغص كلوي في الجنب اليمين، الضغط ١٤٠ على ٩٠، النبض ٩٥، الحرارة ٣٧، واعي، هنوصل كمان ربع ساعة.
+Age: 40
+Sex: M
+BP: 140/90
+HR: 95
+RR: -
+SpO2: -
+Temp: 37
+AVPU: A
+GCS: -
+ETA: 15
+Allergies: -
+Medications: -
+
+### 20
+Transcript: 55 year old male, black stools for two days, initial BP 80/50, after 500 ml fluids now 95/60, heart rate 125 initially, now 110, on clopidogrel, ETA 8.
+Age: 55
+Sex: M
+BP: 95/60
+HR: 110
+RR: -
+SpO2: -
+Temp: -
+AVPU: -
+GCS: -
+ETA: 8
+Allergies: -
+Medications: clopidogrel
+
+### 21
+Transcript: 27 year old woman stung by a bee, lip swelling and wheeze, BP 85/50, HR 135, sats 90, RR 30, given IM adrenaline 0.5 mg, known allergy to bees, ETA 5.
+Age: 27
+Sex: F
+BP: 85/50
+HR: 135
+RR: 30
+SpO2: 90
+Temp: -
+AVPU: -
+GCS: -
+ETA: 5
+Allergies: bee
+Medications: -
+
+### 22
+Transcript: راجل حوالي ٣٥ سنة، وقع من على سقالة، فاقد الوعي، جلاسكو ٨، النبض ٥٥، الضغط ١٧٠ على ٩٥، التنفس ١٠، هنوصل بعد ٧ دقايق.
+Age: 35
+Sex: M
+BP: 170/95
+HR: 55
+RR: 10
+SpO2: -
+Temp: -
+AVPU: U
+GCS: 8
+ETA: 7
+Allergies: -
+Medications: -
+
+### 23
+Transcript: Twisted ankle playing football, 21 year old man, vitals all normal, BP 120/80, HR 76, RR 14, sats 99, temp 36.6, alert, no allergies, ETA 30.
+Age: 21
+Sex: M
+BP: 120/80
+HR: 76
+RR: 14
+SpO2: 99
+Temp: 36.6
+AVPU: A
+GCS: -
+ETA: 30
+Allergies: none
+Medications: -
+
+### 24
+Transcript: 63 year old male, chest tightness, the son's number is 01012345678, BP 100/70, HR 45, sats 95, GCS 15, ETA 9.
+Age: 63
+Sex: M
+BP: 100/70
+HR: 45
+RR: -
+SpO2: 95
+Temp: -
+AVPU: -
+GCS: 15
+ETA: 9
+Allergies: -
+Medications: -
+
+### 25
+Transcript: ست عندها ٨٥ سنة، حرارة ٣٩.٤، مش مركزة، بتستجيب للصوت، الضغط ٨٥ على ٥٠، النبض ١٢٢، التنفس ٢٦، الأكسجين ٩٠، حساسية من السيفترياكسون، هنوصل بعد ١٠ دقايق.
+Age: 85
+Sex: F
+BP: 85/50
+HR: 122
+RR: 26
+SpO2: 90
+Temp: 39.4
+AVPU: V
+GCS: -
+ETA: 10
+Allergies: السيفترياكسون
+Medications: -

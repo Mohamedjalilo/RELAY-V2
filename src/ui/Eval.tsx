@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { HandoverResults } from "./Handover";
 
 type CI = { p: number | null; lo: number | null; hi: number | null };
 const pct = (c: CI) => (c.p === null ? "n/a" : `${(c.p * 100).toFixed(1)}%`);
@@ -46,6 +47,8 @@ export function EvalPanel() {
   return (
     <div className="space-y-5">
       {m.synthetic && <div className="rounded-lg border-2 border-red-600 bg-red-50 p-3 text-sm font-bold text-red-800">SYNTHETIC TEST DATA. These numbers are meaningless.</div>}
+
+      <HandoverResults />
 
       <div className="rounded-xl border border-slate-300 bg-white p-5">
         <h2 className="text-lg font-bold">What was measured</h2>

@@ -68,3 +68,7 @@ Safety fix from an external review, made after chapter 10 was opened: a negation
 ## Extractor change
 
 Also after review: blood-pressure extraction now requires SBP 40-300 and DBP 15-200 (so a date like 12/04 is not read as BP). New extractor freeze: commit `212a84c`. The handover test set is written after it.
+
+## AI form-filling freeze (before the handover test set)
+
+The AI prompt (`api/transcribe.ts`, prompt version `fill-1.0`) and the acceptance checks (`src/engine/aifill.ts`) were frozen at commit `7123683`, together with the extractor (unchanged since `212a84c`). The handover test set (`data/handover_test.txt`) was drafted after that commit with AI assistance and then reviewed and edited by an ED clinician (the author). Scoring rules (`src/eval/handoverset.ts`: "none" matches any way of saying none; Arabic letter variants unified) were fixed before any AI result was collected. `git diff 7123683 HEAD -- api/transcribe.ts src/engine/aifill.ts src/engine/extract.ts src/engine/numberwords.ts` shows any later change. AI answers are collected once from the live server and committed as `data/handover_ai_cache.json`, so the comparison re-scores offline.
