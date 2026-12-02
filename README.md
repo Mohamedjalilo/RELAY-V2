@@ -4,7 +4,7 @@
 
 Research prototype for the *AI for Medicine* student hackathon. Not a medical device. Not clinical advice.
 
-Live demo: _URL goes here after deployment_ (no install, no API key, no sign-in).
+Live demo: https://mohamedjalilo.github.io/relay-v2/ (no install, no API key, no sign-in; published from this repository with GitHub Pages).
 
 ## The problem
 
