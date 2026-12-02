@@ -16,6 +16,11 @@ Relay targets both: the paramedic's spoken report becomes a structured card at t
 - WHO's emergency and critical care page states that over half of deaths and over a third of disability in low- and middle-income countries could be addressed by effective emergency and critical care ([who.int/emergencycare](https://www.who.int/emergencycare)).
 - *Prehospital emergency care: operational guidance for ambulance systems* (WHO, 15 September 2025, ISBN 978-92-4-011406-7, [link](https://www.who.int/publications/i/item/9789240114067)) includes structured guidance on handover and introduces a WHO prehospital standardized clinical form. Structured handover is therefore part of WHO's operational standard for ambulance systems, not a niche idea.
 
+## 0b. How long the hospital waits, even in high-income systems
+
+- United States, national EMS data 2015-2016 (NEMSIS), acute chest pain: median scene time 16 minutes and median transport time 13 minutes ([Duke Scholars record](https://scholars.duke.edu/publication/1700232)). This is time during which the crew already has the information and the hospital may not.
+- In a US stroke registry, about one in three EMS-transported stroke patients arrived without prenotification (Lin 2012, section 1).
+
 ## 1. Time: what warning the hospital before arrival buys
 
 These are observational studies of pre-arrival notification in conditions where minutes are known to matter. They show associations, not proof that notification caused the benefit.
