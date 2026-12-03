@@ -53,7 +53,7 @@ export default function App() {
         {route === "eval" && <div className="mx-auto max-w-4xl">{ar && <p className="mb-2 rounded-md bg-sky-50 p-2 text-sm text-sky-900">صفحة التقييم بالإنجليزي لأن الأرقام والمصطلحات موجهة للمحكمين والمراجعين.</p>}<div dir="ltr"><EvalPanel /></div></div>}
       </main>
       <footer className="px-4 pb-6 text-center text-xs text-slate-500">
-        {tr("Research prototype, not a medical device. Scenarios are invented. Data stays in this browser.", "نموذج بحثي، مش جهاز طبي. الحالات متألفة. البيانات بتفضل في المتصفح ده.")}
+        {tr("Research prototype, not a medical device. Scenarios are invented. Cases are stored only in this browser; audio and text go to Google Gemini when AI filling is on.", "نموذج بحثي، مش جهاز طبي. الحالات متألفة. الحالات بتتحفظ في المتصفح ده بس؛ الصوت والكلام بيروحوا لـ Google Gemini لما الملء بالذكاء الاصطناعي شغال.")}
       </footer>
     </div>
   );

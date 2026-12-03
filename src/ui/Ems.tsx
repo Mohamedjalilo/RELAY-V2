@@ -306,6 +306,10 @@ export function EmsPanel({ standalone = false }: { standalone?: boolean }) {
             </div>
           </div>
 
+          <p className="mt-2 rounded-md border border-amber-400 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900">
+            {tr("Demo only: use invented cases, never real patient information. With AI on, audio and text are sent to Google Gemini (free tier), and Google may use them to improve its products.", "تجربة بس: استخدم حالات متألفة، ومتحطش أي بيانات مريض حقيقي. لما الذكاء الاصطناعي شغال، الصوت والكلام بيروحوا لـ Google Gemini (الخطة المجانية)، وجوجل ممكن تستخدمهم في تطوير منتجاتها.")}
+          </p>
+
           <div className="relative mt-2">
             <textarea
               dir="auto" aria-label="Transcript" readOnly={!!locked || listening}

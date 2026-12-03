@@ -7,6 +7,12 @@ Research prototype for the *AI for Medicine* student hackathon. Not a medical de
 Live demo: **https://relay-v2-eight.vercel.app** (with AI speech-to-text and AI form filling) · mirror without the AI server (fixed rules only): https://mohamedjalilo.github.io/RELAY-V2/
 No install and no API key needed by the viewer. The demo paramedic (EMS001) is signed in automatically.
 
+## Results at a glance
+
+- **Handover:** on 25 typed test handovers (229 stated facts), AI filling plus code checks put 96.1% of facts on the card with 0 wrong and 0 invented values among the scored fields (fixed rules alone: 87.8%). Speech recognition was not measured.
+- **Missing data:** when a vital sign was removed or corrupted, Relay never turned an alarm into ROUTINE (0 of 788); NEWS2 >= 5 and Shock Index did.
+- **Triage flag:** about 70% of ESI 1-2 patients flagged on MIMIC and on held-out handbook cases. It also over-flags and misses some, so it supports the nurse and does not replace the nurse.
+
 ## For reviewers: where to look
 
 | What | File |
@@ -22,7 +28,7 @@ No install and no API key needed by the viewer. The demo paramedic (EMS001) is s
 | ESI handbook evaluation | `src/eval/evaluate_esi.ts`, `src/eval/esiHandbook.ts` → `public/esi_ch9_results.json`, `public/esi_ch10_results.json` |
 | Gemini proxy: speech-to-text, field proposals, second read (prompts are in this file) | `api/transcribe.ts` |
 | Screens | `src/ui/Ems.tsx` (ambulance), `src/ui/Ed.tsx` (hospital), `src/ui/Eval.tsx` |
-| Tests (53) | `tests/` |
+| Tests (64) | `tests/` |
 | Threshold sources and freeze commits | `docs/RULES.md` |
 | Published evidence on handover information loss (the problem, not Relay) | `docs/EVIDENCE.md` |
 | Data source and license | `data/README.md` |
@@ -52,12 +58,13 @@ The language model only writes down words and proposes field values. It never se
 ```bash
 npm ci
 npm run dev        # app on http://localhost:5173
-npm test           # 53 unit and property tests
+npm test           # 64 unit and property tests
 npm run eval       # reproduces public/evaluation_results.json from data/triage.csv
+npm run eval:handover  # re-scores the 25-case handover test from the committed AI answers
 npm run build      # static site in dist/
 ```
 
-Requires Node 22. No environment variables, no API keys.
+Requires Node 22. Running, testing and reproducing the evaluation need no API key. Only the AI function on the Vercel deployment needs `GEMINI_API_KEY`.
 
 ## Evaluation (one command: `npm run eval`)
 
@@ -74,7 +81,7 @@ Requires Node 22. No environment variables, no API keys.
 |---|---|---|---|---|---|
 | **Relay v2.1.1, CRITICAL or ELEVATED** | 69.6% (61-77) | 25.2% (18-34) | 40.2% (31-50) | 3.4% | 56.5% |
 | Relay v2.0 (frozen first version) | 68.7% (60-76) | 26.1% (19-35) | 40.2% (31-50) | 3.4% | 56.0% |
-| Relay, CRITICAL only | 13.9% (9-21) | 80.9% (73-87) | 0.0% (0-4) | 3.4% | 7.7% |
+| Relay, CRITICAL only | 15.7% (10-23) | 79.1% (71-86) | 0.0% (0-4) | 3.4% | 8.7% |
 | Relay, vitals only (no complaint) | 46.1% (37-55) | 47.0% (38-56) | 31.5% (23-42) | 4.3% | 39.6% |
 | NEWS2 >= 5 | 10.4% (6-17) | 89.6% | 0.0% | 0% | 5.8% |
 | Shock Index >= 1.0 | 13.9% (9-21) | 86.1% | 3.3% | 0% | 9.2% |
@@ -159,11 +166,15 @@ leaks, and automation bias.
 Every proposal must carry a verbatim quote. `src/engine/aifill.ts` rejects a proposal when the quote is not in the transcript, the number is not in the quote, the value is implausible (the same ranges the rules use) or the systolic is not above the diastolic. While recording, the browser's own dictation shows a grey live draft and fixed rules fill the fields live; both are replaced when the recording stops. If the AI fails, the browser draft and fixed rules are used. The key is the `GEMINI_API_KEY` environment variable on the server and never reaches the browser. Limits: about 60 s of audio per request, 12 requests per minute per IP (best effort).
 Accuracy of AI filling was measured on typed transcripts only (see the handover results above); speech-to-text accuracy has not been measured. Every filled field is highlighted for confirmation.
 
+**What the checks do not catch.** For numeric fields the value must appear in the quote. For text fields (complaint, findings, treatment, allergies, medications, background) the check only confirms that the quote is in the transcript, not that the value matches the quote. A number can also be quoted correctly but put in the wrong field. The paramedic's review is still required.
+
 ## Privacy
 
 Cases, handover cards and the audit log stay in the browser (`localStorage` and a `BroadcastChannel` so two windows can sync): no database, no account, no analytics. The one server part is the optional `/api/transcribe` function on the Vercel deployment: when you press Record (or lock typed text), the audio clip or text is sent through it to Google Gemini to write down the words and propose field values, and the result comes back to the browser. The GitHub Pages mirror has no server part. There is no patient name field. Pattern scrubbing removes national IDs, phone numbers, e-mails and
 "name is ..." phrases but **cannot** find a bare name. Optional dictation uses the browser's speech service, which may send audio
 to its vendor.
+
+**Audio is not scrubbed.** The recording is sent as spoken, so anything said in it reaches Google. This demo uses the free Gemini tier, whose [terms](https://ai.google.dev/gemini-api/terms) allow Google to use submitted content to improve its products and tell users not to send personal or sensitive information; they also exclude use in clinical practice. **Use invented cases only.** A real deployment would need speech-to-text that runs on the device or inside the health system, or a contracted service with a data protection agreement and approval for clinical use. None of this is built.
 
 ## Known limitations
 
