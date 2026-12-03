@@ -7,7 +7,7 @@ type CI = { p: number | null; lo: number | null; hi: number | null };
 const pct = (c?: CI) => (!c || c.p === null ? "n/a" : `${(c.p * 100).toFixed(1)}%`);
 const ci = (c?: CI) => (!c || c.p === null ? "" : `(${(c.lo! * 100).toFixed(0)}-${(c.hi! * 100).toFixed(0)})`);
 
-/** Results card: rules vs AI on the clinician-reviewed handover test set (public/handover_results.json). */
+/** Results card: rules vs AI on the handover test set (public/handover_results.json). */
 export function HandoverResults() {
   const [d, setD] = useState<any>(null);
   useEffect(() => { fetch(`${import.meta.env.BASE_URL}handover_results.json`).then((r) => (r.ok ? r.json() : null)).then(setD).catch(() => setD(null)); }, []);

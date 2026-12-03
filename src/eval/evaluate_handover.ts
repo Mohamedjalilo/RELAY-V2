@@ -77,7 +77,7 @@ const out = {
     dataset: dataPath,
     datasetSha256: createHash("sha256").update(text).digest("hex"),
     cases: cases.length,
-    note: "Transcripts drafted with AI assistance, reviewed by the author (an ED intern), written after the extractor freeze (212a84c) and the AI prompt freeze (fill-1.0). See docs/RULES.md.",
+    note: "Transcripts drafted with AI assistance, reviewed by a medical student, written after the extractor freeze (212a84c) and the AI prompt freeze (fill-1.0). See docs/RULES.md.",
     ai: aiMeta,
   },
   rules,

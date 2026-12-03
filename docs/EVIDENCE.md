@@ -4,7 +4,7 @@ This page supports the **problem**, not Relay itself: none of these studies test
 
 ## The problem in one paragraph
 
-In many emergency systems, and in the author's own ED in Egypt (his observation; not measured), the hospital learns about a patient **when the ambulance arrives**. The crew then gives a spoken report at the bedside, while the ED team is already moving the patient and starting work. Two things are lost:
+In many emergency systems, including emergency departments in Egypt (an observation; not measured), the hospital learns about a patient **when the ambulance arrives**. The crew then gives a spoken report at the bedside, while the ED team is already moving the patient and starting work. Two things are lost:
 
 1. **Time.** Preparation (resus bay, team, CT, blood, specialist call) starts at the door instead of during the drive.
 2. **Information.** Part of what the crew says is never written down (section 2).
@@ -82,4 +82,4 @@ At one Egyptian university ED: for consecutive ambulance arrivals, compare the i
 
 ## Clinician feedback
 
-Not collected yet. If informal feedback from ED colleagues is added later, it will be reported with how it was collected, how many people, and the author's conflict of interest (he built Relay and works in the same department). Nothing here is invented.
+Not collected yet. If informal feedback from ED colleagues is added later, it will be reported with how it was collected, how many people, and the conflict of interest (the person collecting it built Relay). Nothing here is invented.

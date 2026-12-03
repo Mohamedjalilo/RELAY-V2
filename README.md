@@ -37,7 +37,7 @@ Quick check: `npm ci && npm test && npm run eval` reproduces the MIMIC results f
 
 ## The problem
 
-In many emergency systems (including the author's ED in Egypt, by his observation) the hospital learns about a patient only when the ambulance arrives, and the crew reports out loud at the bedside while the team is already working. That costs **time** (preparation starts at the door, not during the drive) and **information** (in published studies about a quarter to a half of a spoken handover is lost). Relay sends a structured card, with the paramedic's original words, to the hospital **before arrival**. Evidence and its limits: [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
+In many emergency systems (including emergency departments in Egypt, by observation, not measured) the hospital learns about a patient only when the ambulance arrives, and the crew reports out loud at the bedside while the team is already working. That costs **time** (preparation starts at the door, not during the drive) and **information** (in published studies about a quarter to a half of a spoken handover is lost). Relay sends a structured card, with the paramedic's original words, to the hospital **before arrival**. Evidence and its limits: [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
 A second, specific risk: simple early-warning scores silently count a missing or garbled vital sign as normal. Relay returns **INSUFFICIENT DATA** instead.
 
@@ -139,7 +139,7 @@ Reproduce: download the free handbook PDF (AHRQ Publication No. 12-0014, e.g. fr
 
 ## Handover completeness (the core claim)
 
-`npm run eval:handover` reads `data/handover_test.txt`: handovers written by the author (an ED intern) in English and Egyptian Arabic, with the values actually said. It reports how many stated fields reach the card correctly, how many are wrong or missed, and how many values were **invented** for things never said. The extractor was frozen before the set was written (see `docs/RULES.md`). Format: `data/handover_test.TEMPLATE.txt`.
+`npm run eval:handover` reads `data/handover_test.txt`: handovers written and reviewed by a medical student in English and Egyptian Arabic, with the values actually said. It reports how many stated fields reach the card correctly, how many are wrong or missed, and how many values were **invented** for things never said. The extractor was frozen before the set was written (see `docs/RULES.md`). Format: `data/handover_test.TEMPLATE.txt`.
 
 **Result (25 cases, 229 stated fields; 95% Wilson intervals in the app):**
 
@@ -148,7 +148,7 @@ Reproduce: download the free handbook PDF (AHRQ Publication No. 12-0014, e.g. fr
 | Fixed rules (offline) | 87.8% | 2.6% | 9.6% | 0 |
 | Gemini proposals after acceptance checks | 96.1% | 0 | 3.9% | 0 |
 
-The acceptance checks blocked 4 AI proposals before scoring: a temperature of 41.9 read from "٣٩.٤" (wrong), a GCS of 12 inferred from "not focused" (never said), and two correct values whose number was spelled out in words ("thirty four point five", "a quarter of an hour"), so the checks cost some recall. Limits: 25 cases written by one author, text only (speech recognition is not measured), small enough that the intervals are wide, and the AI answers came from three Gemini models because of free-tier quotas. AI answers are in `data/handover_ai_cache.json`; `npm run eval:handover` re-scores them offline.
+The acceptance checks blocked 4 AI proposals before scoring: a temperature of 41.9 read from "٣٩.٤" (wrong), a GCS of 12 inferred from "not focused" (never said), and two correct values whose number was spelled out in words ("thirty four point five", "a quarter of an hour"), so the checks cost some recall. Limits: 25 cases written by one person, text only (speech recognition is not measured), small enough that the intervals are wide, and the AI answers came from three Gemini models because of free-tier quotas. AI answers are in `data/handover_ai_cache.json`; `npm run eval:handover` re-scores them offline.
 
 ## Who benefits, and who could be harmed
 
@@ -178,7 +178,7 @@ to its vendor.
 
 ## Known limitations
 
-Adult thresholds only. Several thresholds are the author's judgement, not a guideline (listed in `docs/RULES.md`). Keyword
+Adult thresholds only. Several thresholds are a medical student's judgement, not a guideline (listed in `docs/RULES.md`). Keyword
 complaint matching handles simple negation ("denies", "no", "مفيش") within one phrase only; it can still be fooled by unusual phrasing. No real ambulance data. No field testing. This demo has no authentication.
 
 ## What I would do with another month
@@ -193,5 +193,5 @@ capture and ECG upload (neither exists today), run a usability study with parame
 - IMIST-AMBO: Iedema et al., BMJ Quality & Safety 2012.
 - Speech-to-text and field proposals (Vercel deployment only): Google Gemini API (current Flash model chosen at run time; free tier).
 - Libraries: React, Vite, Tailwind CSS, Vitest, tsx.
-- Code in this repository was written with AI assistance (Claude, Anthropic) and reviewed by the author.
+- Code in this repository was written with AI assistance (Claude, Anthropic) and reviewed by a medical student.
 - Relay v1 (Colab prototype, DSH Hacks V2): https://github.com/Mohamedjalilo/RELAY. v2 is a rewrite: new architecture, rules and evaluation.
